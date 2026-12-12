@@ -95,29 +95,54 @@ test("build fonts stay private behind the static allowlist", async () => {
   });
 });
 
-test("可变字体和代码使用 no-cache，固定字体与内容哈希封面长期缓存", async () => {
+test("文本资源在客户端声明 br 时优先返回 Brotli 且带 Content-Length", async () => {
+  await withServer(async (base) => {
+    const response = await fetch(`${base}/styles.css`, { headers: { "accept-encoding": "br, gzip" } });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-encoding"), "br");
+    assert.equal(response.headers.get("vary"), "Accept-Encoding");
+    assert.ok(Number(response.headers.get("content-length")) > 0);
+    assert.ok((await response.text()).includes("@font-face"));
+  });
+});
+
+test("HEAD 请求返回响应头与 Content-Length 且不带响应体", async () => {
+  await withServer(async (base) => {
+    const response = await fetch(`${base}/styles.css`, { method: "HEAD" });
+    assert.equal(response.status, 200);
+    assert.ok(Number(response.headers.get("content-length")) > 0);
+    assert.equal(await response.text(), "");
+  });
+});
+
+test("未带版本号的可变资源使用 no-cache，带 ?v= 版本号与内容哈希封面长期 immutable 缓存", async () => {
   const records = JSON.parse(await readFile(new URL("../data/media.json", import.meta.url), "utf8"));
   await withServer(async (base) => {
-    for (const asset of ["/app.js?v=23", "/styles.css?v=23", "/public/fonts/lxgw-wenkai-subset.woff2?v=23"]) {
+    for (const asset of ["/app.js", "/styles.css", "/public/fonts/lxgw-wenkai-subset.woff2"]) {
       const response = await fetch(`${base}${asset}`);
       assert.equal(response.status, 200, asset);
       assert.equal(response.headers.get("cache-control"), "public, no-cache", asset);
     }
-    for (const asset of ["/public/fonts/space-mono-regular.woff2", `/${records[0].cover}`]) {
+    for (const asset of ["/app.js?v=26", "/styles.css?v=26", "/public/fonts/lxgw-wenkai-subset.woff2?v=26", "/public/fonts/space-mono-regular.woff2", `/${records[0].cover}`]) {
       const response = await fetch(`${base}${asset}`);
       assert.equal(response.status, 200, asset);
       assert.equal(response.headers.get("cache-control"), "public, max-age=31536000, immutable", asset);
+    }
+    for (const asset of ["/data/media.json", "/data/book.json", "/data/film.json", "/data/music.json"]) {
+      const response = await fetch(`${base}${asset}`);
+      assert.equal(response.status, 200, asset);
+      assert.equal(response.headers.get("cache-control"), "public, max-age=60, must-revalidate", asset);
     }
   });
 });
 
 test("JS no-cache still honors ETag validation", async () => {
   await withServer(async (base) => {
-    const first = await fetch(`${base}/app.js?v=23`);
+    const first = await fetch(`${base}/app.js`);
     const etag = first.headers.get("etag");
     assert.equal(first.headers.get("cache-control"), "public, no-cache");
     assert.ok(etag);
-    const second = await fetch(`${base}/app.js?v=23`, { headers: { "if-none-match": etag } });
+    const second = await fetch(`${base}/app.js`, { headers: { "if-none-match": etag } });
     assert.equal(second.status, 304);
     assert.equal(second.headers.get("cache-control"), "public, no-cache");
     assert.equal(await second.text(), "");

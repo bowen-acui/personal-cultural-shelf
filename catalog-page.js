@@ -3,6 +3,7 @@ import { loadMediaData } from "./lib/media-data.js?v=26";
 import { coverRatio } from "./lib/poster.js?v=26";
 
 const labels = { book: "书", film: "影", music: "音" };
+const PAGE_SIZE = 48;
 const grid = document.querySelector("#catalog-grid");
 const search = document.querySelector("#catalog-search");
 const type = document.querySelector("#catalog-type");
@@ -13,9 +14,15 @@ let renderTimer = 0;
 let loadStatus = "loading";
 let loadInFlight = null;
 let renderGeneration = 0;
+let sentinelObserver = null;
 
 function setControlsEnabled(enabled) {
   [search, type, category].forEach((control) => { control.disabled = !enabled; });
+}
+
+function stopSentinel() {
+  sentinelObserver?.disconnect();
+  sentinelObserver = null;
 }
 
 function card(item) {
@@ -25,12 +32,11 @@ function card(item) {
   article.setAttribute("role", "listitem");
   const image = document.createElement("img");
   image.src = item.cover;
-  if (item.coverLarge) image.srcset = `${item.cover} 320w, ${item.coverLarge} 720w`;
-  image.sizes = "(max-width: 639px) 42vw, 180px";
   image.alt = [item.title, item.creator].filter(Boolean).join("，");
   image.width = 320;
   image.height = Math.round(320 / coverRatio(item.type));
   image.loading = "lazy";
+  image.decoding = "async";
   const title = document.createElement("strong");
   const meta = document.createElement("small");
   title.textContent = item.title;
@@ -42,36 +48,63 @@ function card(item) {
 
 function render() {
   if (loadStatus !== "ready") return;
+  stopSentinel();
   const generation = ++renderGeneration;
   const source = type.value === "全部" ? data : data.filter((item) => item.type === type.value);
   const results = filterCatalog(source, search.value, category.value);
   grid.replaceChildren();
   status.textContent = results.length ? `找到 ${results.length} 件${type.value === "全部" ? "藏品" : labels[type.value]}` : "没有找到符合条件的藏品";
+  if (!results.length) {
+    const empty = document.createElement("div");
+    const clear = document.createElement("button");
+    empty.className = "catalog-empty";
+    empty.setAttribute("role", "listitem");
+    clear.type = "button";
+    clear.className = "catalog-empty-action";
+    clear.textContent = "清除搜索";
+    clear.addEventListener("click", () => { search.value = ""; render(); search.focus(); });
+    empty.append(clear);
+    grid.append(empty);
+    return;
+  }
+
   let index = 0;
-  const appendBatch = () => {
-    if (generation !== renderGeneration) return;
-    const cards = document.createDocumentFragment();
-    const end = Math.min(index + 48, results.length);
-    for (; index < end; index += 1) cards.append(card(results[index]));
-    grid.append(cards);
-    if (index < results.length) {
-      requestAnimationFrame(appendBatch);
-      return;
-    }
-    if (!results.length) {
-      const empty = document.createElement("div");
-      const clear = document.createElement("button");
-      empty.className = "catalog-empty";
-      empty.setAttribute("role", "listitem");
-      clear.type = "button";
-      clear.className = "catalog-empty-action";
-      clear.textContent = "清除搜索";
-      clear.addEventListener("click", () => { search.value = ""; render(); search.focus(); });
-      empty.append(clear);
-      grid.append(empty);
+  let sentinel = null;
+  const appendPage = () => {
+    if (generation !== renderGeneration || index >= results.length) return;
+    const fragment = document.createDocumentFragment();
+    const end = Math.min(index + PAGE_SIZE, results.length);
+    for (; index < end; index += 1) fragment.append(card(results[index]));
+    if (sentinel?.isConnected) grid.insertBefore(fragment, sentinel);
+    else grid.append(fragment);
+    if (index >= results.length) {
+      stopSentinel();
+      sentinel?.remove();
     }
   };
-  appendBatch();
+
+  appendPage();
+  if (index >= results.length) return;
+
+  if (typeof IntersectionObserver === "function") {
+    sentinel = document.createElement("div");
+    sentinel.className = "catalog-sentinel";
+    sentinel.setAttribute("aria-hidden", "true");
+    grid.append(sentinel);
+    sentinelObserver = new IntersectionObserver((entries) => {
+      if (generation !== renderGeneration) return;
+      if (entries.some((entry) => entry.isIntersecting)) appendPage();
+    }, { rootMargin: "400px 0px" });
+    sentinelObserver.observe(sentinel);
+    return;
+  }
+
+  const appendBatch = () => {
+    if (generation !== renderGeneration) return;
+    appendPage();
+    if (index < results.length) requestAnimationFrame(appendBatch);
+  };
+  requestAnimationFrame(appendBatch);
 }
 
 function renderCategories() {
@@ -87,6 +120,7 @@ function renderCategories() {
 }
 
 function renderError(message) {
+  stopSentinel();
   clearTimeout(renderTimer);
   setControlsEnabled(false);
   status.textContent = message;

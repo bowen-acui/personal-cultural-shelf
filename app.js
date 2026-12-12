@@ -1,9 +1,10 @@
 import { categoryCounts, toggleCategory } from "./lib/catalog.js?v=26";
-import { loadMediaData } from "./lib/media-data.js?v=26";
+import { dataPathForType, loadMediaData } from "./lib/media-data.js?v=26";
 import { coverRatio, createPosterCanvas } from "./lib/poster.js?v=26";
 import { pathForType, typeFromPath } from "./lib/routes.js?v=26";
 import { createScatterLayout, createTidyLayout, createVortexLayout, placementIntersectsViewportMargin, stageHeightFor, topVortexLayerIndexes, viewportPriorityIndexes } from "./lib/layouts.js?v=26";
 
+const MEDIA_TYPES = ["book", "film", "music"];
 const typeLabels = { book: "书", film: "影", music: "音" };
 const pageMeta = {
   book: { title: "阿崔的精神地图", description: "阿崔的精神地图：读过的书、看过的电影、听过的音乐。" },
@@ -13,7 +14,24 @@ const pageMeta = {
 // 三种排布是互斥的，移动端塞不下三个并列按钮：合成一个循环键，按钮文字就是当前排布。
 const layoutModes = ["scatter", "tidy", "vortex"];
 const layoutLabels = { scatter: "散落", tidy: "整理", vortex: "漩涡" };
-const state = { type: document.body.dataset.mediaType || typeFromPath(location.pathname), all: [], items: [], mode: "scatter", seed: 0, category: "全部", categoryBeforePicking: null, picking: false, picked: [], dragging: false, savedScroll: 0 };
+const reducedMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+const hoverNoneQuery = matchMedia("(hover: none)");
+const mobileQuery = matchMedia("(max-width: 639px)");
+
+const state = {
+  type: document.body.dataset.mediaType || typeFromPath(location.pathname),
+  byType: { book: null, film: null, music: null },
+  items: [],
+  mode: "scatter",
+  seed: 0,
+  category: "全部",
+  categoryBeforePicking: null,
+  picking: false,
+  picked: [],
+  dragging: false,
+  savedScroll: 0,
+};
+
 const stage = document.querySelector("#shelf-stage");
 const controls = document.querySelector("#shelf-controls");
 const filterPanel = document.querySelector("#filter-panel");
@@ -23,21 +41,59 @@ const posterDialog = document.querySelector("#poster-dialog");
 const filterAction = document.querySelector('[data-action="filter"]');
 const layoutAction = document.querySelector('[data-action="layout"]');
 const shareAction = document.querySelector('[data-action="share"]');
+
+const sharedInfo = document.createElement("span");
+sharedInfo.id = "shelf-object-info";
+sharedInfo.className = "object-info";
+sharedInfo.setAttribute("aria-hidden", "true");
+const sharedInfoTitle = document.createElement("strong");
+const sharedInfoCreator = document.createElement("span");
+const sharedInfoMeta = document.createElement("small");
+sharedInfo.append(sharedInfoTitle, sharedInfoCreator, sharedInfoMeta);
+
+let stageObjects = [];
+let activeInfoObject = null;
 let transientTrigger = { owner: null, trigger: null };
 let posterUrl = null;
 const COVER_PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 let coverObserver = null;
+let hydrationIdleHandle = 0;
 let hydrationGeneration = 0;
 let layoutGeneration = 0;
 let layoutReleaseTimer = 0;
 let loadStatus = "loading";
-let loadInFlight = null;
+const typeLoads = new Map();
+let prefetchScheduled = false;
 let coverPointer = null;
 let coverFrame = 0;
 let coverPosition = null;
 let skipFlipClick = false;
 let posterGeneration = 0;
 let posterController = null;
+let workCoverToken = 0;
+let isTouchInput = false;
+let lastViewportWidth = document.documentElement.clientWidth;
+let resizeTimer = 0;
+
+function scheduleIdle(callback, timeout = 300) {
+  if (typeof requestIdleCallback === "function") {
+    return { type: "idle", id: requestIdleCallback(callback, { timeout }) };
+  }
+  return { type: "timer", id: setTimeout(callback, 120) };
+}
+
+function cancelIdle(handle) {
+  if (!handle) return;
+  if (handle.type === "idle" && typeof cancelIdleCallback === "function") cancelIdleCallback(handle.id);
+  else clearTimeout(handle.id);
+}
+
+function setTouchInput(next) {
+  if (isTouchInput === next) return;
+  isTouchInput = next;
+  if (next) document.body.dataset.touchInput = "true";
+  else delete document.body.dataset.touchInput;
+}
 
 function cancelPosterJob() {
   posterGeneration += 1;
@@ -117,14 +173,44 @@ function trackCoverTilt(clientX, clientY) {
 }
 
 function canTiltCover() {
-  return state.type === "music" && workDialog.open && !workFlip.classList.contains("is-flipped") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return state.type === "music" && workDialog.open && !workFlip.classList.contains("is-flipped") && !reducedMotionQuery.matches;
 }
 
 function label(item) { return [item.title, item.creator].filter(Boolean).join("，"); }
 function monthLabel(item) { return item.type === "book" && item.completedMonth ? `完读日期：${item.completedMonth.replace("-", "年")}月` : ""; }
 
-function stageViewport() {
-  return { top: scrollY - stage.offsetTop, height: innerHeight };
+function showObjectInfo(object) {
+  if (!object || state.dragging || object.classList.contains("is-dimmed")) return;
+  const item = state.items[Number(object.dataset.index)];
+  if (!item) return;
+  if (activeInfoObject && activeInfoObject !== object) {
+    activeInfoObject.removeAttribute("aria-describedby");
+  }
+  activeInfoObject = object;
+  object.setAttribute("aria-describedby", sharedInfo.id);
+  sharedInfoTitle.textContent = item.title;
+  sharedInfoCreator.textContent = item.creator ?? "";
+  sharedInfoMeta.textContent = [monthLabel(item), ...item.categories].filter(Boolean).join(" · ");
+  const left = Number.parseFloat(object.style.getPropertyValue("--left")) || 0;
+  const top = Number.parseFloat(object.style.getPropertyValue("--top")) || 0;
+  const width = Number.parseFloat(object.style.getPropertyValue("--cover-width")) || 0;
+  const ratio = Number.parseFloat(object.style.getPropertyValue("--ratio")) || coverRatio(item.type);
+  sharedInfo.style.setProperty("--info-x", `${left + width / 2}px`);
+  sharedInfo.style.setProperty("--info-y", `${top + width / ratio + 10}px`);
+  sharedInfo.classList.add("is-visible");
+}
+
+function hideObjectInfo(object = null) {
+  if (object && activeInfoObject !== object) return;
+  if (activeInfoObject) {
+    activeInfoObject.removeAttribute("aria-describedby");
+    activeInfoObject = null;
+  }
+  sharedInfo.classList.remove("is-visible");
+}
+
+function stageViewport(stageTop = stage.offsetTop) {
+  return { top: scrollY - stageTop, height: innerHeight };
 }
 
 function setObjectPlacement(object, place, delay) {
@@ -139,13 +225,14 @@ function setObjectPlacement(object, place, delay) {
 }
 
 function hydrateObject(object, highPriority = false) {
-  const image = object?.querySelector("img");
+  const image = object?.firstElementChild;
   if (!image) return null;
-  if (highPriority) image.fetchPriority = "high";
+  if (highPriority) {
+    image.fetchPriority = "high";
+    image.loading = "eager";
+  }
   if (!image.dataset.src) return image;
-  if (image.dataset.srcset) image.srcset = image.dataset.srcset;
   image.src = image.dataset.src;
-  image.removeAttribute("data-srcset");
   image.removeAttribute("data-src");
   coverObserver?.unobserve(object);
   return image;
@@ -153,15 +240,19 @@ function hydrateObject(object, highPriority = false) {
 
 function cancelHydrationWork() {
   hydrationGeneration += 1;
+  cancelIdle(hydrationIdleHandle);
+  hydrationIdleHandle = 0;
   coverObserver?.disconnect();
   coverObserver = null;
   return hydrationGeneration;
 }
 
-function refreshHydration(objects, placements) {
+function refreshHydration(objects, placements, viewport = stageViewport()) {
   const generation = cancelHydrationWork();
-  const viewport = stageViewport();
-  stage.querySelectorAll(".media-object img").forEach((image) => { image.fetchPriority = "auto"; });
+  for (const object of stageObjects) {
+    const image = object.firstElementChild;
+    if (image) image.fetchPriority = "auto";
+  }
   viewportPriorityIndexes(placements, viewport).forEach((index) => hydrateObject(objects[index], true));
   if (typeof IntersectionObserver !== "function") {
     objects.forEach((object) => hydrateObject(object));
@@ -171,17 +262,24 @@ function refreshHydration(objects, placements) {
     topVortexLayerIndexes(placements).forEach((index) => hydrateObject(objects[index]));
     return;
   }
+  // 首屏同步仅水合当前视口内封面，避免把首屏外数十张图同时塞进初始并发队列。
   placements.forEach((placement, index) => {
-    if (placementIntersectsViewportMargin(placement, viewport)) hydrateObject(objects[index]);
+    if (placementIntersectsViewportMargin(placement, viewport, 0)) hydrateObject(objects[index]);
   });
-  coverObserver = new IntersectionObserver((entries) => {
+  const pending = objects.filter((object) => Boolean(object.firstElementChild?.dataset.src));
+  if (!pending.length) return;
+  hydrationIdleHandle = scheduleIdle(() => {
+    hydrationIdleHandle = 0;
     if (generation !== hydrationGeneration) return;
-    entries.forEach((entry) => {
-      if (entry.isIntersecting && entry.target.isConnected && stage.contains(entry.target)) hydrateObject(entry.target);
-    });
-  }, { rootMargin: "50% 0px" });
-  objects.forEach((object) => {
-    if (object.querySelector("img")?.dataset.src) coverObserver.observe(object);
+    coverObserver = new IntersectionObserver((entries) => {
+      if (generation !== hydrationGeneration) return;
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && entry.target.isConnected && stage.contains(entry.target)) hydrateObject(entry.target);
+      });
+    }, { rootMargin: "50% 0px" });
+    for (const object of pending) {
+      if (object.firstElementChild?.dataset.src) coverObserver.observe(object);
+    }
   });
 }
 
@@ -193,8 +291,8 @@ function placementFor(items) {
 }
 
 function applyLayout() {
-  const objects = [...stage.querySelectorAll(".media-object")];
-  const visible = objects.filter((object) => !object.classList.contains("is-dimmed"));
+  hideObjectInfo();
+  const visible = stageObjects.filter((object) => !object.classList.contains("is-dimmed"));
   const previousMode = stage.dataset.mode || state.mode;
   const previous = visible.map((object) => ({
     top: Number.parseFloat(object.style.getPropertyValue("--top")),
@@ -218,19 +316,23 @@ function applyLayout() {
       : placementIntersectsViewportMargin(place, viewport, 0);
     const animate = previousIsNearby || nextIsNearby;
     object.classList.toggle("is-layout-instant", !animate);
+    object.classList.toggle("is-vortex-hidden", state.mode === "vortex" && !nextVortexFront.has(index));
     setObjectPlacement(object, place, animate ? Math.min(index * (state.mode === "vortex" ? 8 : 18), 160) : 0);
   });
+  for (const object of stageObjects) {
+    if (object.classList.contains("is-dimmed")) object.classList.remove("is-vortex-hidden");
+  }
   stage.dataset.mode = state.mode;
   stage.dataset.mediaType = state.type;
   stage.style.height = `${stageHeightFor(layout, state.mode)}px`;
   layoutAction.textContent = layoutLabels[state.mode];
   layoutAction.setAttribute("aria-label", `当前排布：${layoutLabels[state.mode]}，点击换下一种`);
-  refreshHydration(visible, layout);
+  refreshHydration(visible, layout, viewport);
   clearTimeout(layoutReleaseTimer);
   const duration = state.mode === "scatter" ? 180 : state.mode === "tidy" ? 700 : 900;
   layoutReleaseTimer = setTimeout(() => {
     if (generation !== layoutGeneration) return;
-    stage.querySelectorAll(".media-object.is-layout-instant").forEach((object) => object.classList.remove("is-layout-instant"));
+    for (const object of stageObjects) object.classList.remove("is-layout-instant");
   }, duration + 160);
 }
 
@@ -264,7 +366,7 @@ function closeFilter({ restoreFocus = false } = {}) {
 // 同一时刻只能有一个元素叫 work-card，所以名字在回调里交接：开的时候从封面交给详情卡，关的时候交还。
 // 名字必须在 startViewTransition 之前挂好——旧状态是同步截取的。
 let morphSource = null;
-const canMorph = () => typeof document.startViewTransition === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canMorph = () => typeof document.startViewTransition === "function" && !reducedMotionQuery.matches;
 const dropMorphName = (element) => { if (element) element.style.viewTransitionName = ""; };
 // 动画被跳过时（切到后台标签页、系统降级）ready 会 reject，没人接就是一条控制台报错。
 // 收尾统一交给 finished：无论成没成，名字都得还回去。
@@ -289,6 +391,7 @@ function morphOpen(source) {
 // 顺手关掉的场景（开筛选、进选片、切页）不播动画，那会儿用户的注意力已经在别处了。
 function closeWork({ restoreFocus = false, morph = false } = {}) {
   resetCoverTilt();
+  workCoverToken += 1;
   const trigger = clearTrigger("work");
   const back = morphSource;
   morphSource = null;
@@ -305,36 +408,26 @@ function closeWork({ restoreFocus = false, morph = false } = {}) {
   }), () => dropMorphName(back));
 }
 
-function createObject(item, index, placement) {
+function createObject(item, index, placement, visible = true) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "media-object is-layout-instant";
+  button.className = visible ? "media-object is-layout-instant" : "media-object is-layout-instant is-dimmed";
   button.dataset.index = index;
   button.dataset.categories = item.categories.join("|");
   button.setAttribute("aria-label", label(item));
+  button.setAttribute("aria-hidden", String(!visible));
+  button.tabIndex = visible ? 0 : -1;
   const image = document.createElement("img");
   image.src = COVER_PLACEHOLDER;
   image.dataset.src = item.cover;
-  if (item.coverLarge) image.dataset.srcset = `${item.cover} 320w, ${item.coverLarge} 720w`;
-  image.sizes = state.type === "music" ? "(max-width: 639px) 20vw, 8vw" : "(max-width: 639px) 25vw, 10vw";
   image.alt = label(item);
   image.width = 320;
   image.height = Math.round(320 / coverRatio(item.type));
+  image.loading = "lazy";
   image.decoding = "async";
   image.fetchPriority = "auto";
-  const information = document.createElement("span");
-  information.className = "object-info";
-  information.id = `object-info-${state.type}-${index}`;
-  button.setAttribute("aria-describedby", information.id);
-  const title = document.createElement("strong");
-  const creator = document.createElement("span");
-  const categories = document.createElement("small");
-  title.textContent = item.title;
-  creator.textContent = item.creator ?? "";
-  categories.textContent = [monthLabel(item), ...item.categories].filter(Boolean).join(" · ");
-  information.append(title, creator, categories);
-  button.append(image, information);
-  setObjectPlacement(button, placement, 0);
+  button.append(image, document.createTextNode(item.title));
+  if (placement) setObjectPlacement(button, placement, 0);
   return button;
 }
 
@@ -353,11 +446,22 @@ function openWork(item, trigger) {
   workFlip.dataset.titleLength = item.title.length > 42 ? "long" : "short";
   workDialog.style.setProperty("--detail-ratio", coverRatio(item.type));
   const cover = document.querySelector("#work-cover");
-  if (item.coverLarge) cover.srcset = `${item.cover} 320w, ${item.coverLarge} 720w`;
-  else cover.removeAttribute("srcset");
-  cover.src = item.coverLarge || item.cover;
-  cover.sizes = "(max-width: 639px) 72vw, 360px";
+  const largeCover = item.coverLarge || item.cover;
+  const token = ++workCoverToken;
+  cover.removeAttribute("srcset");
+  cover.removeAttribute("sizes");
+  cover.decoding = "async";
   cover.alt = label(item);
+  // 先用已缓存的 320w 封面占位，消除切换作品时的旧图闪现，再静默升级 720w。
+  cover.src = item.cover;
+  if (largeCover && largeCover !== item.cover) {
+    const hiRes = new Image();
+    hiRes.decoding = "async";
+    hiRes.onload = () => {
+      if (workCoverToken === token && workDialog.open) cover.src = largeCover;
+    };
+    hiRes.src = largeCover;
+  }
   document.querySelector("#work-type").textContent = typeLabels[item.type];
   document.querySelector("#work-title").textContent = item.title;
   document.querySelector("#work-creator").textContent = item.creator ?? "";
@@ -375,13 +479,15 @@ function openWork(item, trigger) {
     ? (score ? `个人评分 ${score} / 5` : "尚未录入个人评分")
     : "";
   workFlip.dataset.detailLabel = [item.title, item.creator, document.querySelector("#work-meta").textContent, ratingLabel].filter(Boolean).join("，");
-  setFlipped(item.type !== "music" && matchMedia("(hover: none)").matches);
+  setFlipped(item.type !== "music" && hoverNoneQuery.matches);
   morphOpen(trigger);
 }
 
 function setError(message) {
   cancelHydrationWork();
   clearTimeout(layoutReleaseTimer);
+  hideObjectInfo();
+  stageObjects = [];
   stage.replaceChildren();
   stage.classList.add("shelf-state");
   const stateMessage = document.createElement("div");
@@ -406,6 +512,8 @@ function setShelfActionsEnabled(enabled) {
 }
 
 function showShelfLoading() {
+  hideObjectInfo();
+  stageObjects = [];
   const message = document.createElement("p");
   message.className = "shelf-loading";
   message.setAttribute("role", "status");
@@ -427,46 +535,89 @@ function updatePageMeta() {
   stage.setAttribute("aria-label", `${typeLabels[state.type]}的收藏`);
 }
 
-function render() {
-  cancelHydrationWork();
-  stage.classList.remove("shelf-state");
-  const initialLayout = placementFor(state.items);
-  const objects = state.items.map((item, index) => createObject(item, index, initialLayout[index]));
-  stage.dataset.mode = state.mode;
-  stage.dataset.mediaType = state.type;
-  stage.style.height = `${stageHeightFor(initialLayout, state.mode)}px`;
-  stage.replaceChildren(...objects);
-  document.querySelector("#item-count").textContent = state.items.length;
-  updatePageMeta();
-  filter(state.category);
-  stage.setAttribute("aria-busy", "false");
-  setShelfActionsEnabled(true);
-}
-
-function filter(category) {
-  state.category = category;
-  const matches = category === "全部" ? state.items.length : state.items.filter((item) => item.categories.includes(category)).length;
-  stage.querySelectorAll(".media-object").forEach((object) => {
-    const visible = category === "全部" || object.dataset.categories.split("|").includes(category);
-    object.classList.toggle("is-dimmed", !visible);
-    object.setAttribute("aria-hidden", String(!visible));
-    object.tabIndex = visible ? 0 : -1;
-  });
-  document.querySelectorAll(".filter-pill").forEach((pill) => {
+function syncFilterPills(category) {
+  filterPanel.querySelectorAll(".filter-pill").forEach((pill) => {
     const active = pill.dataset.category === category;
     pill.classList.toggle("is-active", active);
     pill.setAttribute("aria-pressed", String(active));
   });
+}
+
+function render() {
+  cancelHydrationWork();
+  clearTimeout(layoutReleaseTimer);
+  hideObjectInfo();
+  // 在改写 DOM 之前读取 stage.offsetTop，避免刚挂载节点就触发强制同步回流。
+  const viewport = stageViewport(stage.offsetTop);
+  stage.classList.remove("shelf-state");
+  const category = state.category;
+  const visibleItems = [];
+  const visibilityFlags = state.items.map((item) => {
+    const visible = category === "全部" || item.categories.includes(category);
+    if (visible) visibleItems.push(item);
+    return visible;
+  });
+  const layout = placementFor(visibleItems);
+  const nextVortexFront = new Set(state.mode === "vortex" ? topVortexLayerIndexes(layout) : []);
+  const objects = [];
+  const visibleObjects = [];
+  let visibleCursor = 0;
+  for (let index = 0; index < state.items.length; index += 1) {
+    const visible = visibilityFlags[index];
+    const place = visible ? layout[visibleCursor] : null;
+    const object = createObject(state.items[index], index, place, visible);
+    if (visible) {
+      if (state.mode === "vortex" && !nextVortexFront.has(visibleCursor)) {
+        object.classList.add("is-vortex-hidden");
+      }
+      visibleObjects.push(object);
+      visibleCursor += 1;
+    }
+    objects.push(object);
+  }
+  stageObjects = objects;
+  stage.dataset.mode = state.mode;
+  stage.dataset.mediaType = state.type;
+  stage.style.height = `${stageHeightFor(layout, state.mode)}px`;
+  stage.replaceChildren(...objects, sharedInfo);
+  document.querySelector("#item-count").textContent = state.items.length;
+  layoutAction.textContent = layoutLabels[state.mode];
+  layoutAction.setAttribute("aria-label", `当前排布：${layoutLabels[state.mode]}，点击换下一种`);
+  updatePageMeta();
+  syncFilterPills(category);
+  updateFilterActionLabel(category, visibleObjects.length);
+  refreshHydration(visibleObjects, layout, viewport);
+  stage.setAttribute("aria-busy", "false");
+  setShelfActionsEnabled(true);
+  const generation = ++layoutGeneration;
+  layoutReleaseTimer = setTimeout(() => {
+    if (generation !== layoutGeneration) return;
+    for (const object of stageObjects) object.classList.remove("is-layout-instant");
+  }, 180);
+}
+
+function filter(category) {
+  state.category = category;
+  let matches = 0;
+  for (let index = 0; index < stageObjects.length; index += 1) {
+    const object = stageObjects[index];
+    const item = state.items[index];
+    const visible = category === "全部" || item.categories.includes(category);
+    if (visible) matches += 1;
+    object.classList.toggle("is-dimmed", !visible);
+    object.setAttribute("aria-hidden", String(!visible));
+    object.tabIndex = visible ? 0 : -1;
+  }
+  syncFilterPills(category);
   updateFilterActionLabel(category, matches);
   applyLayout();
 }
 
 function updateFilterActionLabel(category = state.category, matches = category === "全部" ? state.items.length : state.items.filter((item) => item.categories.includes(category)).length) {
-  const action = document.querySelector('[data-action="filter"]');
-  if (!action) return;
-  const mobile = matchMedia("(max-width: 639px)").matches;
-  action.textContent = category === "全部" ? "筛选" : mobile ? `筛选 ${matches}` : `${category} ${matches}`;
-  action.setAttribute("aria-label", category === "全部" ? "筛选分类" : `当前筛选：${category}，${matches}件作品`);
+  if (!filterAction) return;
+  const mobile = mobileQuery.matches;
+  filterAction.textContent = category === "全部" ? "筛选" : mobile ? `筛选 ${matches}` : `${category} ${matches}`;
+  filterAction.setAttribute("aria-label", category === "全部" ? "筛选分类" : `当前筛选：${category}，${matches}件作品`);
 }
 
 function renderFilters() {
@@ -522,17 +673,17 @@ function startPicking(force, { restoreFocus = true } = {}) {
     shareTrigger = clearTrigger("share");
   }
   state.picked = [];
-  stage.querySelectorAll(".media-object").forEach((object) => {
+  for (const object of stageObjects) {
     object.classList.remove("is-picked");
     if (state.picking) object.setAttribute("aria-pressed", "false");
     else object.removeAttribute("aria-pressed");
-  });
+  }
   document.body.classList.toggle("is-picking", state.picking);
   document.querySelector("#share-action").textContent = state.picking ? "取消" : "分享";
   document.querySelector("#pick-status").hidden = !state.picking;
   document.querySelector("#pick-status .pick-label").firstChild.textContent = `选择五件${typeLabels[state.type]}藏品 `;
   updatePickStatus();
-  if (state.picking) requestAnimationFrame(() => stage.querySelector('.media-object:not([aria-hidden="true"])')?.focus());
+  if (state.picking) requestAnimationFrame(() => stageObjects.find((object) => !object.classList.contains("is-dimmed"))?.focus());
   else if (restoreFocus && shareTrigger?.isConnected) shareTrigger.focus();
 }
 
@@ -549,8 +700,12 @@ async function createPoster() {
   const posterTrigger = transientTrigger.owner === "share" ? transientTrigger.trigger : shareAction;
   const mediaType = state.type;
   const items = state.picked.map((index) => {
-    const object = stage.querySelector(`[data-index="${index}"]`);
-    return { image: hydrateObject(object) };
+    const record = state.items[index];
+    const image = new Image();
+    image.decoding = "async";
+    image.alt = label(record);
+    image.src = record.coverLarge || record.cover;
+    return { image };
   });
   posterController = controller;
   const timer = setTimeout(() => controller.abort(new Error("海报生成超时，请重试")), 20_000);
@@ -600,23 +755,50 @@ function closePoster({ restoreFocus = false } = {}) {
 
 function enableDrag(object, event) {
   if (state.picking || event.pointerType === "touch" || event.button !== 0) return;
-  const start = { x: event.clientX, y: event.clientY, left: Number.parseFloat(object.style.getPropertyValue("--left")) || object.offsetLeft, top: Number.parseFloat(object.style.getPropertyValue("--top")) || object.offsetTop };
+  hideObjectInfo();
+  const startLeft = Number.parseFloat(object.style.getPropertyValue("--left")) || object.offsetLeft;
+  const startTop = Number.parseFloat(object.style.getPropertyValue("--top")) || object.offsetTop;
+  const maxLeft = Math.max(stage.clientWidth - object.offsetWidth, 0);
+  const maxTop = Math.max(stage.clientHeight - object.offsetHeight, 0);
+  const start = { x: event.clientX, y: event.clientY, left: startLeft, top: startTop };
+  let latestX = start.x;
+  let latestY = start.y;
+  let finalLeft = startLeft;
+  let finalTop = startTop;
+  let dragFrame = 0;
   let moved = false;
   let finished = false;
+  const paintDrag = () => {
+    dragFrame = 0;
+    if (finished) return;
+    finalLeft = Math.min(Math.max(start.left + latestX - start.x, 0), maxLeft);
+    finalTop = Math.min(Math.max(start.top + latestY - start.y, 0), maxTop);
+    object.style.setProperty("--drag-x", `${finalLeft - start.left}px`);
+    object.style.setProperty("--drag-y", `${finalTop - start.top}px`);
+  };
   const move = (next) => {
-    const dx = next.clientX - start.x;
-    const dy = next.clientY - start.y;
-    moved ||= Math.hypot(dx, dy) > 6;
+    latestX = next.clientX;
+    latestY = next.clientY;
+    moved ||= Math.hypot(latestX - start.x, latestY - start.y) > 6;
     if (!moved) return;
-    const maxLeft = Math.max(stage.clientWidth - object.offsetWidth, 0);
-    const maxTop = Math.max(stage.clientHeight - object.offsetHeight, 0);
-    object.style.setProperty("--left", `${Math.min(Math.max(start.left + dx, 0), maxLeft)}px`);
-    object.style.setProperty("--top", `${Math.min(Math.max(start.top + dy, 0), maxTop)}px`);
     state.dragging = true;
+    if (!dragFrame) dragFrame = requestAnimationFrame(paintDrag);
   };
   const finish = () => {
     if (finished) return;
     finished = true;
+    if (dragFrame) {
+      cancelAnimationFrame(dragFrame);
+      dragFrame = 0;
+    }
+    if (moved) {
+      finalLeft = Math.min(Math.max(start.left + latestX - start.x, 0), maxLeft);
+      finalTop = Math.min(Math.max(start.top + latestY - start.y, 0), maxTop);
+      object.style.setProperty("--left", `${finalLeft}px`);
+      object.style.setProperty("--top", `${finalTop}px`);
+    }
+    object.style.removeProperty("--drag-x");
+    object.style.removeProperty("--drag-y");
     object.removeEventListener("pointermove", move);
     object.removeEventListener("pointerup", finish);
     object.removeEventListener("pointercancel", finish);
@@ -635,6 +817,44 @@ function enableDrag(object, event) {
   window.addEventListener("pointercancel", finish, { once: true });
 }
 
+function storeLoadedRecords(requestedType, records) {
+  const grouped = { book: [], film: [], music: [] };
+  for (const item of records) grouped[item.type]?.push(item);
+  state.byType[requestedType] = grouped[requestedType];
+  for (const type of MEDIA_TYPES) {
+    if (type !== requestedType && grouped[type].length > 0 && !state.byType[type]) {
+      state.byType[type] = grouped[type];
+    }
+  }
+}
+
+function fetchTypeData(type) {
+  if (state.byType[type]) return Promise.resolve(state.byType[type]);
+  if (typeLoads.has(type)) return typeLoads.get(type);
+  const task = loadMediaData(dataPathForType(type))
+    .then((records) => {
+      storeLoadedRecords(type, records);
+      return state.byType[type];
+    })
+    .finally(() => {
+      typeLoads.delete(type);
+    });
+  typeLoads.set(type, task);
+  return task;
+}
+
+function prefetchOtherTypes() {
+  if (prefetchScheduled) return;
+  prefetchScheduled = true;
+  scheduleIdle(() => {
+    for (const type of MEDIA_TYPES) {
+      if (!state.byType[type] && !typeLoads.has(type)) {
+        fetchTypeData(type).catch(() => {});
+      }
+    }
+  }, 1500);
+}
+
 function renderType(type, push = false) {
   closeTransientStates();
   state.type = type;
@@ -644,33 +864,38 @@ function renderType(type, push = false) {
     history.pushState({ type }, "", pathForType(type));
     scrollTo({ top: 0, behavior: "instant" });
   }
-  if (loadStatus !== "ready") return;
+  if (loadStatus === "loading" || loadStatus === "error") return;
+  if (!state.byType[type]) {
+    load(type);
+    return;
+  }
   state.category = "全部";
   state.mode = "scatter";
   state.seed += 1;
-  state.items = state.all.filter((item) => item.type === type);
+  state.items = state.byType[type];
   renderFilters();
   render();
 }
 
-async function load() {
-  if (loadInFlight) return loadInFlight;
+async function load(targetType = state.type) {
+  if (loadStatus === "loading" && typeLoads.has(targetType)) return typeLoads.get(targetType);
   loadStatus = "loading";
   closeTransientStates();
   showShelfLoading();
-  loadInFlight = (async () => {
-    try {
-      state.all = await loadMediaData();
-      loadStatus = "ready";
-      renderType(state.type);
-    } catch (error) {
-      loadStatus = "error";
-      setError(error instanceof Error ? error.message : "请检查数据文件后重试");
-    } finally {
-      loadInFlight = null;
+  try {
+    let activeType = targetType;
+    while (true) {
+      await fetchTypeData(activeType);
+      if (state.type === activeType || state.byType[state.type]) break;
+      activeType = state.type;
     }
-  })();
-  return loadInFlight;
+    loadStatus = "ready";
+    renderType(state.type);
+    prefetchOtherTypes();
+  } catch (error) {
+    loadStatus = "error";
+    setError(error instanceof Error ? error.message : "请检查数据文件后重试");
+  }
 }
 
 controls.addEventListener("click", (event) => {
@@ -688,7 +913,7 @@ controls.addEventListener("click", (event) => {
   }
   if (button.dataset.action === "filter") showFilters();
   if (button.dataset.action === "share") startPicking();
-  if (button.dataset.action === "retry") load();
+  if (button.dataset.action === "retry") load(state.type);
 });
 document.querySelector(".media-nav").addEventListener("click", (event) => {
   const link = event.target.closest("[data-type]");
@@ -699,8 +924,26 @@ document.querySelector(".media-nav").addEventListener("click", (event) => {
 });
 addEventListener("popstate", () => renderType(typeFromPath(location.pathname)));
 stage.addEventListener("pointerdown", (event) => { const object = event.target.closest(".media-object"); if (object) enableDrag(object, event); });
-stage.addEventListener("focusin", (event) => { const object = event.target.closest(".media-object"); if (object) hydrateObject(object); });
-stage.addEventListener("click", (event) => { if (event.target.closest('[data-action="retry"]')) load(); });
+stage.addEventListener("pointerover", (event) => {
+  if (event.pointerType === "touch") return;
+  const object = event.target.closest(".media-object");
+  if (object) showObjectInfo(object);
+});
+stage.addEventListener("pointerout", (event) => {
+  const object = event.target.closest(".media-object");
+  if (object && !object.contains(event.relatedTarget)) hideObjectInfo(object);
+});
+stage.addEventListener("focusin", (event) => {
+  const object = event.target.closest(".media-object");
+  if (!object) return;
+  hydrateObject(object);
+  if (!isTouchInput) showObjectInfo(object);
+});
+stage.addEventListener("focusout", (event) => {
+  const object = event.target.closest(".media-object");
+  if (object) hideObjectInfo(object);
+});
+stage.addEventListener("click", (event) => { if (event.target.closest('[data-action="retry"]')) load(state.type); });
 stage.addEventListener("click", (event) => {
   const object = event.target.closest(".media-object");
   if (!object || state.dragging) return;
@@ -801,11 +1044,10 @@ workDialog.addEventListener("click", (event) => { if (event.target === workDialo
 workDialog.addEventListener("cancel", (event) => { event.preventDefault(); closeWork({ restoreFocus: true, morph: true }); });
 workDialog.addEventListener("close", () => restoreTrigger("work"));
 document.addEventListener("pointerdown", (event) => {
-  if (event.pointerType === "touch") document.body.dataset.touchInput = "true";
-  else delete document.body.dataset.touchInput;
+  setTouchInput(event.pointerType === "touch");
 }, { capture: true });
 document.addEventListener("keydown", () => {
-  delete document.body.dataset.touchInput;
+  setTouchInput(false);
 }, { capture: true });
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
@@ -813,6 +1055,15 @@ document.addEventListener("keydown", (event) => {
   else if (state.picking) startPicking(false);
   else if (posterDialog?.open) closePoster({ restoreFocus: true });
 });
-let resizeFrame = 0;
-addEventListener("resize", () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(() => { updateFilterActionLabel(); applyLayout(); }); });
+addEventListener("resize", () => {
+  const width = document.documentElement.clientWidth;
+  if (state.mode !== "vortex" && width === lastViewportWidth) return;
+  lastViewportWidth = width;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (loadStatus !== "ready") return;
+    updateFilterActionLabel();
+    applyLayout();
+  }, 120);
+});
 load();

@@ -1,5 +1,4 @@
 @font-face { font-family:"Instrument Serif"; font-style:normal; font-weight:400; font-display:swap; src:url("public/fonts/instrument-serif-regular.woff2") format("woff2"); }
-@font-face { font-family:"Instrument Serif"; font-style:italic; font-weight:400; font-display:swap; src:url("public/fonts/instrument-serif-italic.woff2") format("woff2"); }
 @font-face { font-family:"Space Mono"; font-style:normal; font-weight:400; font-display:swap; src:url("public/fonts/space-mono-regular.woff2") format("woff2"); }
 @font-face { font-family:"Space Mono"; font-style:normal; font-weight:700; font-display:swap; src:url("public/fonts/space-mono-bold.woff2") format("woff2"); }
 @font-face { font-family:"LXGW WenKai"; font-style:normal; font-weight:400; font-display:swap; src:url("public/fonts/lxgw-wenkai-subset.woff2?v=26") format("woff2"); }

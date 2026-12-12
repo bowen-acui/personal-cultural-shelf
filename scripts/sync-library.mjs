@@ -60,6 +60,7 @@ async function syncLibrary(mode) {
       projectRoot,
       lock: path.join(projectRoot, ".library-promotion.lock"),
       receipt: path.join(controlRoot, "promotion-receipt.json"),
+      candidateManifest: manifest,
     });
     process.stdout.write(`Library promotion PASS: data=${receipt.dataSha256} font=${receipt.fontSha256}.\n`);
   } finally {
