@@ -843,6 +843,20 @@
     "rating": 4
   },
   {
+    "id": "book:人类简史：从动物到上帝（图文精编版）",
+    "type": "book",
+    "title": "人类简史：从动物到上帝（图文精编版）",
+    "creator": "尤瓦尔·赫拉利（Yuval Noah Harari）",
+    "cover": "public/covers/468e11d2c440-320.webp",
+    "coverLarge": "public/covers/468e11d2c440-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "历史"
+    ],
+    "completedMonth": "2026-12",
+    "rating": 4
+  },
+  {
     "id": "book:少有人走的路",
     "type": "book",
     "title": "少有人走的路",
@@ -1417,6 +1431,20 @@
     "rating": 3
   },
   {
+    "id": "book:经营未来",
+    "type": "book",
+    "title": "经营未来",
+    "creator": "李明博",
+    "cover": "public/covers/78e917956ee2-320.webp",
+    "coverLarge": "public/covers/78e917956ee2-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "商业"
+    ],
+    "completedMonth": "2026-11",
+    "rating": 3
+  },
+  {
     "id": "book:巨人的工具",
     "type": "book",
     "title": "巨人的工具",
@@ -1540,6 +1568,20 @@
       "个人成长"
     ],
     "completedMonth": "2023-04",
+    "rating": 3
+  },
+  {
+    "id": "book:人体操作手册",
+    "type": "book",
+    "title": "人体操作手册",
+    "creator": "安德鲁·胡伯曼（Andrew D. Huberman）",
+    "cover": "public/covers/396cb6373088-320.webp",
+    "coverLarge": "public/covers/396cb6373088-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "科普"
+    ],
+    "completedMonth": "2026-12",
     "rating": 3
   },
   {
@@ -2096,8 +2138,8 @@
     "type": "film",
     "title": "好莱坞往事",
     "creator": "昆汀·塔伦蒂诺",
-    "cover": "public/covers/c49231903d9d-320.webp",
-    "coverLarge": "public/covers/c49231903d9d-720.webp",
+    "cover": "public/covers/d904dabcd736-320.webp",
+    "coverLarge": "public/covers/d904dabcd736-720.webp",
     "aspectRatio": 0.666667,
     "categories": [
       "剧情",
@@ -2109,8 +2151,8 @@
     "type": "film",
     "title": "八恶人",
     "creator": "昆汀·塔伦蒂诺",
-    "cover": "public/covers/2d18ce431ccb-320.webp",
-    "coverLarge": "public/covers/2d18ce431ccb-720.webp",
+    "cover": "public/covers/75bffd03ae7b-320.webp",
+    "coverLarge": "public/covers/75bffd03ae7b-720.webp",
     "aspectRatio": 0.666667,
     "categories": [
       "西部",
@@ -2124,8 +2166,8 @@
     "type": "film",
     "title": "被解救的姜戈",
     "creator": "昆汀·塔伦蒂诺",
-    "cover": "public/covers/46dcbd10ed0d-320.webp",
-    "coverLarge": "public/covers/46dcbd10ed0d-720.webp",
+    "cover": "public/covers/d2f083f0a986-320.webp",
+    "coverLarge": "public/covers/d2f083f0a986-720.webp",
     "aspectRatio": 0.666667,
     "categories": [
       "剧情",
@@ -2137,8 +2179,8 @@
     "type": "film",
     "title": "无耻混蛋",
     "creator": "昆汀·塔伦蒂诺",
-    "cover": "public/covers/97b9ec295a11-320.webp",
-    "coverLarge": "public/covers/97b9ec295a11-720.webp",
+    "cover": "public/covers/12d2fced4ef0-320.webp",
+    "coverLarge": "public/covers/12d2fced4ef0-720.webp",
     "aspectRatio": 0.666667,
     "categories": [
       "剧情",
@@ -2150,8 +2192,8 @@
     "type": "film",
     "title": "杀死比尔",
     "creator": "昆汀·塔伦蒂诺",
-    "cover": "public/covers/98df897d2f71-320.webp",
-    "coverLarge": "public/covers/98df897d2f71-720.webp",
+    "cover": "public/covers/e60e5c708c91-320.webp",
+    "coverLarge": "public/covers/e60e5c708c91-720.webp",
     "aspectRatio": 0.666667,
     "categories": [
       "动作",
@@ -2163,8 +2205,8 @@
     "type": "film",
     "title": "低俗小说",
     "creator": "昆汀·塔伦蒂诺",
-    "cover": "public/covers/789d95e05edb-320.webp",
-    "coverLarge": "public/covers/789d95e05edb-720.webp",
+    "cover": "public/covers/9634b5344897-320.webp",
+    "coverLarge": "public/covers/9634b5344897-720.webp",
     "aspectRatio": 0.666667,
     "categories": [
       "剧情",
@@ -2176,8 +2218,8 @@
     "type": "film",
     "title": "落水狗",
     "creator": "昆汀·塔伦蒂诺",
-    "cover": "public/covers/53e644939978-320.webp",
-    "coverLarge": "public/covers/53e644939978-720.webp",
+    "cover": "public/covers/6708a0147e14-320.webp",
+    "coverLarge": "public/covers/6708a0147e14-720.webp",
     "aspectRatio": 0.666667,
     "categories": [
       "剧情",
@@ -2308,6 +2350,20 @@
     ]
   },
   {
+    "id": "film:寒战1994",
+    "type": "film",
+    "title": "寒战1994",
+    "creator": "梁乐民",
+    "cover": "public/covers/edcf1b9eee01-320.webp",
+    "coverLarge": "public/covers/edcf1b9eee01-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "犯罪",
+      "悬疑"
+    ]
+  },
+  {
     "id": "film:河狸变身计划",
     "type": "film",
     "title": "河狸变身计划",
@@ -2331,19 +2387,6 @@
     "categories": [
       "剧情",
       "战争"
-    ]
-  },
-  {
-    "id": "film:亢奋 第三季",
-    "type": "film",
-    "title": "亢奋 第三季",
-    "creator": "萨姆·莱文森",
-    "cover": "public/covers/c3e302317cbc-320.webp",
-    "coverLarge": "public/covers/c3e302317cbc-720.webp",
-    "aspectRatio": 0.666667,
-    "categories": [
-      "剧情",
-      "美剧"
     ]
   },
   {
@@ -2374,6 +2417,21 @@
     ]
   },
   {
+    "id": "film:七王国的骑士 第一季",
+    "type": "film",
+    "title": "七王国的骑士 第一季",
+    "creator": "Ira Parker / George R. R. Martin",
+    "cover": "public/covers/99e0ad78c67b-320.webp",
+    "coverLarge": "public/covers/99e0ad78c67b-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "奇幻",
+      "冒险",
+      "美剧"
+    ]
+  },
+  {
     "id": "film:挽救计划",
     "type": "film",
     "title": "挽救计划",
@@ -2398,6 +2456,20 @@
       "喜剧",
       "动画",
       "冒险"
+    ]
+  },
+  {
+    "id": "film:愚者之夜 第一季",
+    "type": "film",
+    "title": "愚者之夜 第一季",
+    "creator": "汤川敦之",
+    "cover": "public/covers/9d0c65055ff2-320.webp",
+    "coverLarge": "public/covers/9d0c65055ff2-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "科幻",
+      "剧情"
     ]
   },
   {
@@ -2464,6 +2536,20 @@
     "categories": [
       "动画",
       "奇幻"
+    ]
+  },
+  {
+    "id": "film:美国队长4：勇敢新世界",
+    "type": "film",
+    "title": "美国队长4：勇敢新世界",
+    "creator": "Julius Onah",
+    "cover": "public/covers/3eb05f34fab4-320.webp",
+    "coverLarge": "public/covers/3eb05f34fab4-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
     ]
   },
   {
@@ -2713,6 +2799,20 @@
     ]
   },
   {
+    "id": "film:柏林 第一季",
+    "type": "film",
+    "title": "柏林 第一季",
+    "creator": "Álex Pina / Esther Martínez Lobato",
+    "cover": "public/covers/1cbf0a810a85-320.webp",
+    "coverLarge": "public/covers/1cbf0a810a85-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "犯罪",
+      "西班牙剧"
+    ]
+  },
+  {
     "id": "film:毒舌律师",
     "type": "film",
     "title": "毒舌律师",
@@ -2876,6 +2976,20 @@
     ]
   },
   {
+    "id": "film:雷神4：爱与雷霆",
+    "type": "film",
+    "title": "雷神4：爱与雷霆",
+    "creator": "Taika Waititi",
+    "cover": "public/covers/23ec66188eca-320.webp",
+    "coverLarge": "public/covers/23ec66188eca-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "奇幻",
+      "冒险"
+    ]
+  },
+  {
     "id": "film:流人 第二季",
     "type": "film",
     "title": "流人 第二季",
@@ -2901,6 +3015,20 @@
       "谍战",
       "悬疑",
       "英剧"
+    ]
+  },
+  {
+    "id": "film:奇异博士2：疯狂多元宇宙",
+    "type": "film",
+    "title": "奇异博士2：疯狂多元宇宙",
+    "creator": "Sam Raimi",
+    "cover": "public/covers/fce68792c90d-320.webp",
+    "coverLarge": "public/covers/fce68792c90d-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "奇幻",
+      "冒险"
     ]
   },
   {
@@ -3047,6 +3175,20 @@
     ]
   },
   {
+    "id": "film:纸钞屋 第五季",
+    "type": "film",
+    "title": "纸钞屋 第五季",
+    "creator": "Álex Pina",
+    "cover": "public/covers/3072a1a717b8-320.webp",
+    "coverLarge": "public/covers/3072a1a717b8-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "犯罪",
+      "西班牙剧"
+    ]
+  },
+  {
     "id": "film:兹山鱼谱",
     "type": "film",
     "title": "兹山鱼谱",
@@ -3167,6 +3309,20 @@
       "动画",
       "动作",
       "奇幻"
+    ]
+  },
+  {
+    "id": "film:纸钞屋 第四季",
+    "type": "film",
+    "title": "纸钞屋 第四季",
+    "creator": "Álex Pina",
+    "cover": "public/covers/1520fd16fde1-320.webp",
+    "coverLarge": "public/covers/1520fd16fde1-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "犯罪",
+      "西班牙剧"
     ]
   },
   {
@@ -3390,6 +3546,20 @@
     ]
   },
   {
+    "id": "film:纸钞屋 第三季",
+    "type": "film",
+    "title": "纸钞屋 第三季",
+    "creator": "Álex Pina",
+    "cover": "public/covers/1c0a2f8969c1-320.webp",
+    "coverLarge": "public/covers/1c0a2f8969c1-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "犯罪",
+      "西班牙剧"
+    ]
+  },
+  {
     "id": "film:波西米亚狂想曲",
     "type": "film",
     "title": "波西米亚狂想曲",
@@ -3605,6 +3775,20 @@
     ]
   },
   {
+    "id": "film:影",
+    "type": "film",
+    "title": "影",
+    "creator": "张艺谋",
+    "cover": "public/covers/652a3996037b-320.webp",
+    "coverLarge": "public/covers/652a3996037b-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "动作",
+      "武侠"
+    ]
+  },
+  {
     "id": "film:摘金奇缘",
     "type": "film",
     "title": "摘金奇缘",
@@ -3737,6 +3921,20 @@
     "aspectRatio": 0.666667,
     "categories": [
       "动画",
+      "冒险"
+    ]
+  },
+  {
+    "id": "film:雷神3：诸神黄昏",
+    "type": "film",
+    "title": "雷神3：诸神黄昏",
+    "creator": "Taika Waititi",
+    "cover": "public/covers/6a78bc2ffdd9-320.webp",
+    "coverLarge": "public/covers/6a78bc2ffdd9-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "奇幻",
       "冒险"
     ]
   },
@@ -3878,6 +4076,34 @@
     ]
   },
   {
+    "id": "film:纸钞屋 第二季",
+    "type": "film",
+    "title": "纸钞屋 第二季",
+    "creator": "Álex Pina",
+    "cover": "public/covers/0602be10e342-320.webp",
+    "coverLarge": "public/covers/0602be10e342-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "犯罪",
+      "西班牙剧"
+    ]
+  },
+  {
+    "id": "film:纸钞屋 第一季",
+    "type": "film",
+    "title": "纸钞屋 第一季",
+    "creator": "Álex Pina",
+    "cover": "public/covers/9224bf51e218-320.webp",
+    "coverLarge": "public/covers/9224bf51e218-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "犯罪",
+      "西班牙剧"
+    ]
+  },
+  {
     "id": "film:纸牌屋 第五季",
     "type": "film",
     "title": "纸牌屋 第五季",
@@ -3959,6 +4185,20 @@
     ]
   },
   {
+    "id": "film:寒战2",
+    "type": "film",
+    "title": "寒战2",
+    "creator": "梁乐民 / 陆剑青",
+    "cover": "public/covers/ec75fe358c49-320.webp",
+    "coverLarge": "public/covers/ec75fe358c49-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "犯罪",
+      "悬疑"
+    ]
+  },
+  {
     "id": "film:好先生",
     "type": "film",
     "title": "好先生",
@@ -4014,6 +4254,20 @@
     ]
   },
   {
+    "id": "film:美国队长3：内战",
+    "type": "film",
+    "title": "美国队长3：内战",
+    "creator": "Anthony Russo / Joe Russo",
+    "cover": "public/covers/b7e300806837-320.webp",
+    "coverLarge": "public/covers/b7e300806837-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
+    ]
+  },
+  {
     "id": "film:耐撕侦探",
     "type": "film",
     "title": "耐撕侦探",
@@ -4025,6 +4279,20 @@
       "喜剧",
       "犯罪",
       "动作"
+    ]
+  },
+  {
+    "id": "film:奇异博士",
+    "type": "film",
+    "title": "奇异博士",
+    "creator": "Scott Derrickson",
+    "cover": "public/covers/4e412c994822-320.webp",
+    "coverLarge": "public/covers/4e412c994822-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "奇幻",
+      "冒险"
     ]
   },
   {
@@ -4164,6 +4432,20 @@
     "categories": [
       "剧情",
       "美剧"
+    ]
+  },
+  {
+    "id": "film:边境杀手",
+    "type": "film",
+    "title": "边境杀手",
+    "creator": "丹尼斯·维伦纽瓦",
+    "cover": "public/covers/700a18700503-320.webp",
+    "coverLarge": "public/covers/700a18700503-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "犯罪",
+      "惊悚"
     ]
   },
   {
@@ -4398,6 +4680,20 @@
     ]
   },
   {
+    "id": "film:叶问3",
+    "type": "film",
+    "title": "叶问3",
+    "creator": "叶伟信",
+    "cover": "public/covers/4947ea93fefa-320.webp",
+    "coverLarge": "public/covers/4947ea93fefa-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "传记",
+      "剧情"
+    ]
+  },
+  {
     "id": "film:夜魔侠 第一季",
     "type": "film",
     "title": "夜魔侠 第一季",
@@ -4410,6 +4706,19 @@
       "动作",
       "犯罪",
       "美剧"
+    ]
+  },
+  {
+    "id": "film:战狼",
+    "type": "film",
+    "title": "战狼",
+    "creator": "吴京",
+    "cover": "public/covers/084c92891ec5-320.webp",
+    "coverLarge": "public/covers/084c92891ec5-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "战争"
     ]
   },
   {
@@ -4520,6 +4829,20 @@
     ]
   },
   {
+    "id": "film:美国队长2：冬日战士",
+    "type": "film",
+    "title": "美国队长2：冬日战士",
+    "creator": "Anthony Russo / Joe Russo",
+    "cover": "public/covers/2220d08fa1c7-320.webp",
+    "coverLarge": "public/covers/2220d08fa1c7-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
+    ]
+  },
+  {
     "id": "film:权力的游戏 第四季",
     "type": "film",
     "title": "权力的游戏 第四季",
@@ -4584,6 +4907,20 @@
     "aspectRatio": 0.666667,
     "categories": [
       "科幻",
+      "剧情"
+    ]
+  },
+  {
+    "id": "film:绣春刀",
+    "type": "film",
+    "title": "绣春刀",
+    "creator": "路阳",
+    "cover": "public/covers/ba1afe845252-320.webp",
+    "coverLarge": "public/covers/ba1afe845252-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "武侠",
       "剧情"
     ]
   },
@@ -4654,6 +4991,20 @@
     ]
   },
   {
+    "id": "film:钢铁侠3",
+    "type": "film",
+    "title": "钢铁侠3",
+    "creator": "Shane Black",
+    "cover": "public/covers/3d2b17ef8de4-320.webp",
+    "coverLarge": "public/covers/3d2b17ef8de4-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
+    ]
+  },
+  {
     "id": "film:黑吃黑 第一季",
     "type": "film",
     "title": "黑吃黑 第一季",
@@ -4693,6 +5044,20 @@
       "动画",
       "剧情",
       "奇幻"
+    ]
+  },
+  {
+    "id": "film:雷神2：黑暗世界",
+    "type": "film",
+    "title": "雷神2：黑暗世界",
+    "creator": "Alan Taylor",
+    "cover": "public/covers/f37f2e8bf358-320.webp",
+    "coverLarge": "public/covers/f37f2e8bf358-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "奇幻",
+      "冒险"
     ]
   },
   {
@@ -4786,6 +5151,20 @@
       "剧情",
       "历史",
       "古装"
+    ]
+  },
+  {
+    "id": "film:唐璜",
+    "type": "film",
+    "title": "唐璜",
+    "creator": "约瑟夫·高登-莱维特",
+    "cover": "public/covers/c81785093087-320.webp",
+    "coverLarge": "public/covers/c81785093087-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "喜剧",
+      "爱情"
     ]
   },
   {
@@ -4991,6 +5370,20 @@
     ]
   },
   {
+    "id": "film:寒战",
+    "type": "film",
+    "title": "寒战",
+    "creator": "梁乐民 / 陆剑青",
+    "cover": "public/covers/c44d4096d5a0-320.webp",
+    "coverLarge": "public/covers/c44d4096d5a0-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "犯罪",
+      "悬疑"
+    ]
+  },
+  {
     "id": "film:绝命毒师 第五季",
     "type": "film",
     "title": "绝命毒师 第五季",
@@ -5110,6 +5503,20 @@
     "categories": [
       "剧情",
       "日剧"
+    ]
+  },
+  {
+    "id": "film:十二生肖",
+    "type": "film",
+    "title": "十二生肖",
+    "creator": "成龙",
+    "cover": "public/covers/1e80bcca2976-320.webp",
+    "coverLarge": "public/covers/1e80bcca2976-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "喜剧",
+      "冒险"
     ]
   },
   {
@@ -5244,6 +5651,20 @@
     ]
   },
   {
+    "id": "film:雷神",
+    "type": "film",
+    "title": "雷神",
+    "creator": "Kenneth Branagh",
+    "cover": "public/covers/a0e3397a61b2-320.webp",
+    "coverLarge": "public/covers/a0e3397a61b2-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "奇幻",
+      "冒险"
+    ]
+  },
+  {
     "id": "film:龙纹身的女孩",
     "type": "film",
     "title": "龙纹身的女孩",
@@ -5267,6 +5688,20 @@
     "categories": [
       "动画",
       "奇幻"
+    ]
+  },
+  {
+    "id": "film:美国队长",
+    "type": "film",
+    "title": "美国队长",
+    "creator": "Joe Johnston",
+    "cover": "public/covers/4d39c415fa05-320.webp",
+    "coverLarge": "public/covers/4d39c415fa05-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
     ]
   },
   {
@@ -5390,6 +5825,20 @@
     ]
   },
   {
+    "id": "film:武侠",
+    "type": "film",
+    "title": "武侠",
+    "creator": "陈可辛",
+    "cover": "public/covers/87508b2b9545-320.webp",
+    "coverLarge": "public/covers/87508b2b9545-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "悬疑",
+      "武侠"
+    ]
+  },
+  {
     "id": "film:大叔",
     "type": "film",
     "title": "大叔",
@@ -5428,6 +5877,20 @@
     "categories": [
       "喜剧",
       "动作"
+    ]
+  },
+  {
+    "id": "film:钢铁侠2",
+    "type": "film",
+    "title": "钢铁侠2",
+    "creator": "Jon Favreau",
+    "cover": "public/covers/d7a0f1c52328-320.webp",
+    "coverLarge": "public/covers/d7a0f1c52328-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
     ]
   },
   {
@@ -5619,6 +6082,20 @@
     ]
   },
   {
+    "id": "film:叶问2：宗师传奇",
+    "type": "film",
+    "title": "叶问2：宗师传奇",
+    "creator": "叶伟信",
+    "cover": "public/covers/cd655bac1f23-320.webp",
+    "coverLarge": "public/covers/cd655bac1f23-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "传记",
+      "剧情"
+    ]
+  },
+  {
     "id": "film:阿凡达",
     "type": "film",
     "title": "阿凡达",
@@ -5806,6 +6283,34 @@
     ]
   },
   {
+    "id": "film:大灌篮",
+    "type": "film",
+    "title": "大灌篮",
+    "creator": "朱延平",
+    "cover": "public/covers/ec797f49cd8c-320.webp",
+    "coverLarge": "public/covers/ec797f49cd8c-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "喜剧",
+      "动作",
+      "运动"
+    ]
+  },
+  {
+    "id": "film:钢铁侠",
+    "type": "film",
+    "title": "钢铁侠",
+    "creator": "Jon Favreau",
+    "cover": "public/covers/f0b4705a960a-320.webp",
+    "coverLarge": "public/covers/f0b4705a960a-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
+    ]
+  },
+  {
     "id": "film:功夫熊猫",
     "type": "film",
     "title": "功夫熊猫",
@@ -5896,6 +6401,34 @@
     "categories": [
       "都市",
       "商战",
+      "剧情"
+    ]
+  },
+  {
+    "id": "film:无敌浩克",
+    "type": "film",
+    "title": "无敌浩克",
+    "creator": "Louis Leterrier",
+    "cover": "public/covers/47ce9513f426-320.webp",
+    "coverLarge": "public/covers/47ce9513f426-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
+    ]
+  },
+  {
+    "id": "film:叶问",
+    "type": "film",
+    "title": "叶问",
+    "creator": "叶伟信",
+    "cover": "public/covers/602421108681-320.webp",
+    "coverLarge": "public/covers/602421108681-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "传记",
       "剧情"
     ]
   },
@@ -6009,6 +6542,20 @@
     ]
   },
   {
+    "id": "film:少年汉尼拔",
+    "type": "film",
+    "title": "少年汉尼拔",
+    "creator": "彼得·韦柏",
+    "cover": "public/covers/b6fd2fecc95e-320.webp",
+    "coverLarge": "public/covers/b6fd2fecc95e-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "惊悚",
+      "犯罪",
+      "剧情"
+    ]
+  },
+  {
     "id": "film:神探",
     "type": "film",
     "title": "神探",
@@ -6060,6 +6607,20 @@
     "categories": [
       "剧情",
       "奇幻"
+    ]
+  },
+  {
+    "id": "film:投名状",
+    "type": "film",
+    "title": "投名状",
+    "creator": "陈可辛",
+    "cover": "public/covers/cdf715ff04e0-320.webp",
+    "coverLarge": "public/covers/cdf715ff04e0-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "战争",
+      "剧情"
     ]
   },
   {
@@ -6382,6 +6943,20 @@
       "古装",
       "奇幻",
       "国产剧"
+    ]
+  },
+  {
+    "id": "film:V字仇杀队",
+    "type": "film",
+    "title": "V字仇杀队",
+    "creator": "詹姆斯·麦克特格",
+    "cover": "public/covers/7b6c5b06979d-320.webp",
+    "coverLarge": "public/covers/7b6c5b06979d-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "动作",
+      "科幻"
     ]
   },
   {
@@ -6736,6 +7311,20 @@
     ]
   },
   {
+    "id": "film:双瞳",
+    "type": "film",
+    "title": "双瞳",
+    "creator": "陈国富",
+    "cover": "public/covers/1bb02c5965fe-320.webp",
+    "coverLarge": "public/covers/1bb02c5965fe-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "悬疑",
+      "惊悚",
+      "恐怖"
+    ]
+  },
+  {
     "id": "film:无间道",
     "type": "film",
     "title": "无间道",
@@ -6746,6 +7335,20 @@
     "categories": [
       "剧情",
       "犯罪"
+    ]
+  },
+  {
+    "id": "film:英雄",
+    "type": "film",
+    "title": "英雄",
+    "creator": "张艺谋",
+    "cover": "public/covers/cc89891d22da-320.webp",
+    "coverLarge": "public/covers/cc89891d22da-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "动作",
+      "武侠"
     ]
   },
   {
@@ -6919,6 +7522,20 @@
       "喜剧",
       "爱情",
       "古装"
+    ]
+  },
+  {
+    "id": "film:共同警备区",
+    "type": "film",
+    "title": "共同警备区",
+    "creator": "朴赞郁",
+    "cover": "public/covers/d7b4abffa3dc-320.webp",
+    "coverLarge": "public/covers/d7b4abffa3dc-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "惊悚",
+      "战争"
     ]
   },
   {
@@ -7322,6 +7939,20 @@
     ]
   },
   {
+    "id": "film:红番区",
+    "type": "film",
+    "title": "红番区",
+    "creator": "唐季礼",
+    "cover": "public/covers/d5825dc94d7e-320.webp",
+    "coverLarge": "public/covers/d5825dc94d7e-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "喜剧",
+      "犯罪"
+    ]
+  },
+  {
     "id": "film:七宗罪",
     "type": "film",
     "title": "七宗罪",
@@ -7342,6 +7973,19 @@
     "creator": "罗伯特·泽米吉斯",
     "cover": "public/covers/2b071c4ac4f6-320.webp",
     "coverLarge": "public/covers/2b071c4ac4f6-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "爱情"
+    ]
+  },
+  {
+    "id": "film:爱情万岁",
+    "type": "film",
+    "title": "爱情万岁",
+    "creator": "蔡明亮",
+    "cover": "public/covers/d789e39fcf62-320.webp",
+    "coverLarge": "public/covers/d789e39fcf62-720.webp",
     "aspectRatio": 0.666667,
     "categories": [
       "剧情",
@@ -7793,6 +8437,20 @@
       "科幻",
       "冒险",
       "喜剧"
+    ]
+  },
+  {
+    "id": "film:警察故事",
+    "type": "film",
+    "title": "警察故事",
+    "creator": "成龙",
+    "cover": "public/covers/d0e48f9dd4c6-320.webp",
+    "coverLarge": "public/covers/d0e48f9dd4c6-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "喜剧",
+      "犯罪"
     ]
   },
   {
