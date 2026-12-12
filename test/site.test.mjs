@@ -59,7 +59,7 @@ test("browse, film, music and about pages exist", async () => {
 
 test("public pages expose local identity assets", async () => {
   const pages = await Promise.all(["index", "film", "music", "browse", "about", "404"].map((name) => readFile(new URL(`../${name}.html`, import.meta.url), "utf8")));
-  assert.ok(pages.every((page) => page.includes('rel="icon" href="public/avatar.png"')));
+  assert.ok(pages.every((page) => page.includes('rel="icon" href="public/favicon.svg"')));
   assert.ok(pages.slice(0, 5).every((page) => page.includes("og:title")));
   assert.ok(pages.every((page) => page.includes("og:image") && page.includes("avatar.png")));
   assert.ok(pages.every((page) => page.includes('rel="apple-touch-icon" href="public/avatar.png"')));
@@ -129,14 +129,22 @@ test("every page tints the mobile address bar the same paper color", async () =>
 });
 
 test("pages that render the shelf preload the media data", async () => {
-  const names = ["index", "film", "music", "browse"];
-  const pages = await Promise.all(names.map((name) => readFile(new URL(`../${name}.html`, import.meta.url), "utf8")));
-  for (const [index, page] of pages.entries()) {
-    assert.match(page, /<link rel="preload" href="data\/media\.json" as="fetch"/, `${names[index]}.html 缺 media.json preload`);
+  const expected = [
+    ["index", "data/book.json"],
+    ["film", "data/film.json"],
+    ["music", "data/music.json"],
+    ["browse", "data/media.json"],
+  ];
+  for (const [name, dataPath] of expected) {
+    const page = await readFile(new URL(`../${name}.html`, import.meta.url), "utf8");
+    assert.ok(
+      page.includes(`<link rel="preload" href="${dataPath}" as="fetch"`),
+      `${name}.html 缺 ${dataPath} preload`,
+    );
   }
-  // about/404 不加载 media.json，预载了反而是浪费请求。
+  // about/404 不加载数据文件，预载了反而是浪费请求。
   for (const name of ["about", "404"]) {
-    assert.doesNotMatch(await readFile(new URL(`../${name}.html`, import.meta.url), "utf8"), /rel="preload" href="data\/media\.json"/);
+    assert.doesNotMatch(await readFile(new URL(`../${name}.html`, import.meta.url), "utf8"), /rel="preload" href="data\/[^"]+\.json"/);
   }
 });
 

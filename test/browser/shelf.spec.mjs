@@ -46,7 +46,7 @@ test("少量分类进入分享时可选全部五件，取消后恢复分类", as
     cover: "public/avatar.png",
     categories: index === 0 ? ["少量"] : ["其他"],
   }));
-  await page.route("**/data/media.json", (route) => route.fulfill({
+  await page.route("**/data/*.json", (route) => route.fulfill({
     status: 200,
     contentType: "application/json",
     body: JSON.stringify(records),
@@ -71,7 +71,7 @@ for (const route of ["/", "/film.html", "/music.html"]) {
   test(`${route} 加载中不显示零件且不开放操作`, async ({ page }) => {
     let release;
     const gate = new Promise((resolve) => { release = resolve; });
-    await page.route("**/data/media.json", async (request) => {
+    await page.route("**/data/*.json", async (request) => {
       await gate;
       await request.continue();
     });
@@ -93,7 +93,7 @@ for (const route of ["/", "/film.html", "/music.html"]) {
 
 test("读取失败只留下重试，成功后恢复操作", async ({ page }) => {
   let fail = true;
-  await page.route("**/data/media.json", (request) => fail
+  await page.route("**/data/*.json", (request) => fail
     ? request.fulfill({ status: 503, body: "暂不可用" })
     : request.continue());
   await page.goto("/");
@@ -114,7 +114,7 @@ test("数据读取超时显示重试，第二次请求成功恢复书架", async
     const originalFetch = window.fetch.bind(window);
     window.mediaAttempts = 0;
     window.fetch = async (resource, options = {}) => {
-      if (!String(resource).includes("data/media.json")) return originalFetch(resource, options);
+      if (!/data\/(?:media|book|film|music)\.json/.test(String(resource))) return originalFetch(resource, options);
       window.mediaAttempts += 1;
       if (window.mediaAttempts > 1) return new Response(JSON.stringify(records), { status: 200, headers: { "content-type": "application/json" } });
       return new Promise((resolve, reject) => {
@@ -134,7 +134,7 @@ test("数据读取超时显示重试，第二次请求成功恢复书架", async
 test("加载期间连续切类保留加载状态，完成后显示最后选定类别", async ({ page }) => {
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
-  await page.route("**/data/media.json", async (route) => {
+  await page.route("**/data/*.json", async (route) => {
     await gate;
     await route.continue();
   });
@@ -156,7 +156,7 @@ test("加载期间连续切类保留加载状态，完成后显示最后选定�
 
 test("加载失败后切类保留重试，并在恢复后进入最后选定类别", async ({ page }) => {
   let fail = true;
-  await page.route("**/data/media.json", (route) => fail
+  await page.route("**/data/*.json", (route) => fail
     ? route.fulfill({ status: 503, body: "暂不可用" })
     : route.continue());
   await page.goto("/");
@@ -173,7 +173,7 @@ test("加载失败后切类保留重试，并在恢复后进入最后选定类�
 
 test("目录加载失败时检索不能覆盖重试，恢复后开放控件", async ({ page }) => {
   let fail = true;
-  await page.route("**/data/media.json", (route) => fail
+  await page.route("**/data/*.json", (route) => fail
     ? route.fulfill({ status: 503, body: "暂不可用" })
     : route.continue());
   await page.goto("/browse.html");
@@ -188,27 +188,21 @@ test("目录加载失败时检索不能覆盖重试，恢复后开放控件", as
   await expect(page.locator("#catalog-search")).toBeEnabled();
 });
 
-test("目录分帧呈现，切换分类会丢弃过期批次", async ({ page }) => {
+test("目录触底分页呈现，切换分类会重置并丢弃过期批次", async ({ page }) => {
   const media = await (await page.request.get("/data/media.json")).json();
   const total = media.length;
   const musicCount = media.filter((item) => item.type === "music").length;
-  await page.addInitScript(() => {
-    window.catalogFrames = [];
-    window.flushCatalogFrames = () => {
-      while (window.catalogFrames.length) window.catalogFrames.shift()(performance.now());
-    };
-    window.requestAnimationFrame = (callback) => {
-      window.catalogFrames.push(callback);
-      return window.catalogFrames.length;
-    };
-  });
   await page.goto("/browse.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#catalog-status")).toContainText(`找到 ${total}`);
   const countCards = () => page.evaluate(() => document.querySelectorAll(".catalog-card").length);
   expect(await countCards()).toBeLessThan(total);
   await page.locator("#catalog-type").selectOption("music");
+  await expect(page.locator("#catalog-status")).toContainText(`找到 ${musicCount}`);
   expect(await countCards()).toBeLessThan(musicCount);
-  await page.evaluate(() => window.flushCatalogFrames());
+  while (await countCards() < musicCount) {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(50);
+  }
   await expect.poll(countCards).toBe(musicCount);
 });
 
@@ -533,7 +527,7 @@ test("长背面信息可滚动到底部且评分与完读日期可达", async ({
     completedMonth: "2026-10",
     rating: 5,
   };
-  await page.route("**/data/media.json", (route) => route.fulfill({
+  await page.route("**/data/*.json", (route) => route.fulfill({
     status: 200,
     contentType: "application/json",
     body: JSON.stringify([record]),

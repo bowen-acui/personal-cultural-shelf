@@ -11,6 +11,7 @@ const BOUNDARIES = [
   "candidate-covers-promoted",
   "candidate-font-promoted",
 ];
+const MANIFEST_CONCURRENCY = 32;
 
 function sha256(contents) {
   return createHash("sha256").update(contents).digest("hex");
@@ -36,6 +37,20 @@ async function fileEntry(root, relativePath) {
   return { path: relativePath, size: contents.length, sha256: sha256(contents) };
 }
 
+async function mapConcurrent(items, limit, worker) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      results[index] = await worker(items[index], index);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
+
 export async function createManifest(root) {
   const resolvedRoot = path.resolve(root);
   const coversRoot = path.join(resolvedRoot, "public/covers");
@@ -47,13 +62,16 @@ export async function createManifest(root) {
     assertDirectory(path.join(resolvedRoot, "public/fonts"), "manifest fonts"),
   ]);
   const coverNames = (await readdir(coversRoot)).sort();
-  const covers = [];
-  for (const name of coverNames) covers.push(await fileEntry(resolvedRoot, `public/covers/${name}`));
+  const [data, covers, font] = await Promise.all([
+    fileEntry(resolvedRoot, "data/media.json"),
+    mapConcurrent(coverNames, MANIFEST_CONCURRENCY, (name) => fileEntry(resolvedRoot, `public/covers/${name}`)),
+    fileEntry(resolvedRoot, "public/fonts/lxgw-wenkai-subset.woff2"),
+  ]);
   return {
     schemaVersion: 2,
-    data: await fileEntry(resolvedRoot, "data/media.json"),
+    data,
     covers,
-    font: await fileEntry(resolvedRoot, "public/fonts/lxgw-wenkai-subset.woff2"),
+    font,
   };
 }
 
@@ -125,7 +143,7 @@ async function rollbackPromotion(paths, state) {
   await rm(paths.backupRoot, { recursive: true, force: true });
 }
 
-export async function promoteLibrary({ candidate, projectRoot, lock, receipt, failAfter = "" }) {
+export async function promoteLibrary({ candidate, projectRoot, lock, receipt, failAfter = "", candidateManifest: precomputedCandidateManifest = null }) {
   const candidateRoot = path.resolve(candidate);
   const resolvedProject = path.resolve(projectRoot);
   const lockPath = path.resolve(lock);
@@ -135,13 +153,13 @@ export async function promoteLibrary({ candidate, projectRoot, lock, receipt, fa
   if (candidateStat.dev !== projectStat.dev) throw new Error("candidate and project root must share a filesystem");
   const paths = {
     backupRoot: path.join(resolvedProject, ".task2-library-backup"),
-    backupData: path.join(resolvedProject, ".task2-library-backup/media.json"),
+    backupData: path.join(resolvedProject, ".task2-library-backup/data"),
     backupCovers: path.join(resolvedProject, ".task2-library-backup/covers"),
     backupFont: path.join(resolvedProject, ".task2-library-backup/lxgw-wenkai-subset.woff2"),
-    projectData: path.join(resolvedProject, "data/media.json"),
+    projectData: path.join(resolvedProject, "data"),
     projectCovers: path.join(resolvedProject, "public/covers"),
     projectFont: path.join(resolvedProject, "public/fonts/lxgw-wenkai-subset.woff2"),
-    candidateData: path.join(candidateRoot, "data/media.json"),
+    candidateData: path.join(candidateRoot, "data"),
     candidateCovers: path.join(candidateRoot, "public/covers"),
     candidateFont: path.join(candidateRoot, "public/fonts/lxgw-wenkai-subset.woff2"),
   };
@@ -165,7 +183,10 @@ export async function promoteLibrary({ candidate, projectRoot, lock, receipt, fa
     await rm(receiptPath, { force: true });
     receiptManaged = true;
     if (await pathExists(paths.backupRoot)) throw new Error(`stale backup exists: ${paths.backupRoot}`);
-    const [productBefore, candidateManifest] = await Promise.all([createManifest(resolvedProject), createManifest(candidateRoot)]);
+    const [productBefore, candidateManifest] = await Promise.all([
+      createManifest(resolvedProject),
+      precomputedCandidateManifest ? Promise.resolve(validateManifest(precomputedCandidateManifest, "candidate manifest")) : createManifest(candidateRoot),
+    ]);
     await mkdir(paths.backupRoot);
     state.backupCreated = true;
 

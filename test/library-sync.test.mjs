@@ -58,10 +58,11 @@ test("candidate build writes one valid record when every publishable note has a 
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /Source audit: included=1 skipped=0 errors=0/);
     const records = JSON.parse(await readFile(path.join(outputRoot, "data/media.json"), "utf8"));
+    const books = JSON.parse(await readFile(path.join(outputRoot, "data/book.json"), "utf8"));
     assert.deepEqual(records.map((record) => record.title), ["有效作品"]);
+    assert.deepEqual(books, records);
     assert.ok(records[0].cover.endsWith("-320.webp"));
-    assert.ok(records[0].coverLarge.endsWith("-720.webp"));
-    assert.equal(records[0].aspectRatio, 1);
+    assert.equal(Object.hasOwn(records[0], "aspectRatio"), false);
   } finally {
     await Promise.all([rm(vaultRoot, { recursive: true, force: true }), rm(outputRoot, { recursive: true, force: true })]);
   }

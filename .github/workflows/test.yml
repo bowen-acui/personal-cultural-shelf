@@ -65,6 +65,12 @@ jobs:
         shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/assets/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -125,13 +131,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/assets/
+          sparse-checkout-cone-mode: false
       - uses: actions/configure-pages@v5
       - name: Package static site
         run: |
           mkdir -p _site/lib _site/data _site/public
           cp index.html film.html music.html browse.html about.html 404.html app.js catalog-page.js styles.css shelf.css pages.css _site/
           cp lib/*.js _site/lib/
-          cp data/media.json _site/data/
+          cp data/*.json _site/data/
           cp -R public/. _site/public/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
