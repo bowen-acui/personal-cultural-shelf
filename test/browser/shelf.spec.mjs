@@ -23,6 +23,45 @@ test("首页默认散落书架，书影音切换与浏览器返回保持正确",
   await expect(page.locator("#item-kind")).toHaveText("书");
 });
 
+test("漩涡保留首批高优先级封面，并分批加载其余封面", async ({ page }) => {
+  await page.goto("/film.html");
+  await waitForShelf(page);
+  const stage = page.locator("#shelf-stage");
+  const images = stage.locator(".media-object img");
+  const pending = "img[data-src]";
+  const { first, next } = await page.locator('[data-action="layout"]').evaluate(async (button, selector) => {
+    button.click();
+    button.click();
+    const stage = document.querySelector("#shelf-stage");
+    const countPending = () => stage.querySelectorAll(selector).length;
+    const first = {
+      pending: countPending(),
+      priority: stage.querySelectorAll('img[fetchpriority="high"]:not([data-src])').length,
+    };
+    const next = await new Promise((resolve) => {
+      const observer = new MutationObserver(() => {
+        observer.disconnect();
+        clearTimeout(timeout);
+        resolve(countPending());
+      });
+      const timeout = setTimeout(() => {
+        observer.disconnect();
+        resolve(countPending());
+      }, 1500);
+      observer.observe(stage, { subtree: true, attributes: true, attributeFilter: ["data-src"] });
+    });
+    return { first, next };
+  }, pending);
+  await expect(stage).toHaveAttribute("data-mode", "vortex");
+  expect(first.priority).toBeGreaterThan(0);
+  expect(next).toBeGreaterThan(0);
+  expect(next).toBeLessThan(first.pending);
+  await expect(stage.locator(pending)).toHaveCount(0);
+  await expect.poll(() => images.evaluateAll((covers) =>
+    covers.every((image) => image.complete && image.naturalWidth > 1),
+  )).toBe(true);
+});
+
 test("选择分类后再次点击同一分类会取消，非匹配封面保留轻微退后感", async ({ page }) => {
   await page.goto("/");
   await waitForShelf(page);

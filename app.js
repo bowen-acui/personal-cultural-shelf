@@ -1,8 +1,8 @@
-import { categoryCounts, toggleCategory } from "./lib/catalog.js?v=26";
-import { loadMediaData } from "./lib/media-data.js?v=26";
-import { coverRatio, createPosterCanvas } from "./lib/poster.js?v=26";
-import { pathForType, typeFromPath } from "./lib/routes.js?v=26";
-import { createScatterLayout, createTidyLayout, createVortexLayout, placementIntersectsViewportMargin, stageHeightFor, topVortexLayerIndexes, viewportPriorityIndexes } from "./lib/layouts.js?v=26";
+import { categoryCounts, toggleCategory } from "./lib/catalog.js?v=27";
+import { loadMediaData } from "./lib/media-data.js?v=27";
+import { coverRatio, createPosterCanvas } from "./lib/poster.js?v=27";
+import { pathForType, typeFromPath } from "./lib/routes.js?v=27";
+import { createScatterLayout, createTidyLayout, createVortexLayout, placementIntersectsViewportMargin, stageHeightFor, topVortexLayerIndexes, viewportPriorityIndexes } from "./lib/layouts.js?v=27";
 
 const typeLabels = { book: "书", film: "影", music: "音" };
 const pageMeta = {
@@ -26,6 +26,8 @@ const shareAction = document.querySelector('[data-action="share"]');
 let transientTrigger = { owner: null, trigger: null };
 let posterUrl = null;
 const COVER_PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+const VORTEX_COVER_BATCH_SIZE = 16;
+const VORTEX_COVER_BATCH_INTERVAL = 32;
 let coverObserver = null;
 let hydrationGeneration = 0;
 let layoutGeneration = 0;
@@ -163,12 +165,22 @@ function refreshHydration(objects, placements) {
   const viewport = stageViewport();
   stage.querySelectorAll(".media-object img").forEach((image) => { image.fetchPriority = "auto"; });
   viewportPriorityIndexes(placements, viewport).forEach((index) => hydrateObject(objects[index], true));
-  if (typeof IntersectionObserver !== "function") {
-    objects.forEach((object) => hydrateObject(object));
-    return;
-  }
   if (state.mode === "vortex") {
     topVortexLayerIndexes(placements).forEach((index) => hydrateObject(objects[index]));
+    const pending = objects.filter((object) => object.querySelector("img")?.dataset.src);
+    let offset = 0;
+    const loadBatch = () => {
+      if (generation !== hydrationGeneration) return;
+      const end = offset + VORTEX_COVER_BATCH_SIZE;
+      pending.slice(offset, end).forEach((object) => hydrateObject(object));
+      offset = end;
+      if (offset < pending.length) setTimeout(loadBatch, VORTEX_COVER_BATCH_INTERVAL);
+    };
+    if (pending.length) setTimeout(loadBatch, VORTEX_COVER_BATCH_INTERVAL);
+    return;
+  }
+  if (typeof IntersectionObserver !== "function") {
+    objects.forEach((object) => hydrateObject(object));
     return;
   }
   placements.forEach((placement, index) => {

@@ -1,6 +1,6 @@
-import { categoryCounts, filterCatalog } from "./lib/catalog.js?v=26";
-import { loadMediaData } from "./lib/media-data.js?v=26";
-import { coverRatio } from "./lib/poster.js?v=26";
+import { categoryCounts, filterCatalog } from "./lib/catalog.js?v=27";
+import { loadMediaData } from "./lib/media-data.js?v=27";
+import { coverRatio } from "./lib/poster.js?v=27";
 
 const labels = { book: "书", film: "影", music: "音" };
 const grid = document.querySelector("#catalog-grid");
