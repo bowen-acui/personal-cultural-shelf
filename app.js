@@ -1,9 +1,9 @@
-import { loadCover, retryFailedCovers, thumbnailFor } from "./lib/covers.js?v=28";
-import { categoryCounts, toggleCategory } from "./lib/catalog.js?v=28";
-import { loadMediaData } from "./lib/media-data.js?v=28";
-import { coverRatio, createPosterCanvas } from "./lib/poster.js?v=28";
-import { pathForType, typeFromPath } from "./lib/routes.js?v=28";
-import { createScatterLayout, createTidyLayout, createVortexLayout, placementIntersectsViewportMargin, stageHeightFor, topVortexLayerIndexes, viewportPriorityIndexes } from "./lib/layouts.js?v=28";
+import { loadCover, retryFailedCovers, thumbnailFor } from "./lib/covers.js?v=29";
+import { categoryCounts, toggleCategory } from "./lib/catalog.js?v=29";
+import { loadMediaData } from "./lib/media-data.js?v=29";
+import { coverRatio, createPosterCanvas } from "./lib/poster.js?v=29";
+import { pathForType, typeFromPath } from "./lib/routes.js?v=29";
+import { createScatterLayout, createTidyLayout, createVortexLayout, placementIntersectsViewportMargin, stageHeightFor, topVortexLayerIndexes, viewportPriorityIndexes } from "./lib/layouts.js?v=29";
 
 const typeLabels = { book: "书", film: "影", music: "音" };
 const pageMeta = {
@@ -30,6 +30,7 @@ const COVER_PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAA
 const VORTEX_COVER_BATCH_SIZE = 16;
 const VORTEX_COVER_BATCH_INTERVAL = 32;
 const loadingThumbnails = new Map();
+const pendingVortexCovers = new Set();
 let batchTimer = 0;
 let coverObserver = null;
 let hydrationGeneration = 0;
@@ -151,7 +152,14 @@ function hydrateObject(object, highPriority = false, settled) {
   const source = state.mode === "vortex" ? thumbnailFor(cover) : cover;
   delete image.dataset.src;
   coverObserver?.unobserve(object);
-  loadCover(image, source, cover, settled);
+  image.dataset.loading = "";
+  loadCover(image, source, cover, () => {
+    delete image.dataset.loading;
+    if (pendingVortexCovers.delete(image) && !pendingVortexCovers.size) {
+      stage.classList.remove("is-loading-covers");
+    }
+    settled?.();
+  });
 }
 
 function cancelHydrationWork() {
@@ -162,10 +170,13 @@ function cancelHydrationWork() {
   batchTimer = 0;
   for (const [image, cover] of loadingThumbnails) {
     image.onload = image.onerror = null;
+    delete image.dataset.loading;
     image.dataset.src = cover;
     image.src = COVER_PLACEHOLDER;
   }
   loadingThumbnails.clear();
+  pendingVortexCovers.clear();
+  stage.classList.remove("is-loading-covers");
   return hydrationGeneration;
 }
 
@@ -174,8 +185,11 @@ function loadVortex(objects, placements, priority, generation) {
   const pending = [...ordered].filter((index) => {
     const image = objects[index].querySelector("img");
     if (image.src.endsWith("-160.webp") && image.naturalWidth > 1) delete image.dataset.src;
+    // 包括进入漩涡前已经发出、仍在加载或重试的封面。
+    if (image.dataset.src || image.hasAttribute("data-loading")) pendingVortexCovers.add(image);
     return image.dataset.src;
   });
+  stage.classList.toggle("is-loading-covers", pendingVortexCovers.size > 0);
   let offset = 0;
   function schedule() {
     if (offset < pending.length && !batchTimer && generation === hydrationGeneration) {
@@ -276,13 +290,20 @@ function applyLayout() {
       : placementIntersectsViewportMargin(place, viewport, 0);
     const animate = previousIsNearby || nextIsNearby;
     object.classList.toggle("is-layout-instant", !animate);
+    object.classList.toggle("is-vortex-back", state.mode === "vortex" && !nextVortexFront.has(index));
     setObjectPlacement(object, place, animate ? Math.min(index * (state.mode === "vortex" ? 8 : 18), 160) : 0);
   });
+  stage.classList.toggle("is-vortex-animating", state.mode === "vortex");
   updateStage(visible, layout, viewport);
   clearTimeout(layoutReleaseTimer);
   const duration = state.mode === "scatter" ? 180 : state.mode === "tidy" ? 700 : 900;
-  layoutReleaseTimer = setTimeout(() => {
+  layoutReleaseTimer = setTimeout(async () => {
+    if (state.mode === "vortex") {
+      const transitions = stage.getAnimations({ subtree: true }).filter((animation) => animation.transitionProperty === "transform");
+      await Promise.allSettled(transitions.map((animation) => animation.finished));
+    }
     if (generation !== layoutGeneration) return;
+    stage.classList.remove("is-vortex-animating");
     stage.querySelectorAll(".media-object.is-layout-instant").forEach((object) => object.classList.remove("is-layout-instant"));
   }, duration + 160);
 }
@@ -477,6 +498,7 @@ function updatePageMeta() {
 
 function render() {
   clearTimeout(layoutReleaseTimer);
+  stage.classList.remove("is-vortex-animating");
   stage.classList.remove("shelf-state");
   const initialLayout = placementFor(state.items);
   const viewport = stageViewport();

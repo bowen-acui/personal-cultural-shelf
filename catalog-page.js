@@ -1,7 +1,7 @@
-import { loadCover, retryFailedCovers } from "./lib/covers.js?v=28";
-import { categoryCounts, filterCatalog } from "./lib/catalog.js?v=28";
-import { loadMediaData } from "./lib/media-data.js?v=28";
-import { coverRatio } from "./lib/poster.js?v=28";
+import { loadCover, retryFailedCovers } from "./lib/covers.js?v=29";
+import { categoryCounts, filterCatalog } from "./lib/catalog.js?v=29";
+import { loadMediaData } from "./lib/media-data.js?v=29";
+import { coverRatio } from "./lib/poster.js?v=29";
 
 const labels = { book: "书", film: "影", music: "音" };
 const grid = document.querySelector("#catalog-grid");

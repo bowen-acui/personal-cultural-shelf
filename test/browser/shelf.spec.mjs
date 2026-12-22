@@ -62,6 +62,35 @@ test("漩涡保留首批高优先级封面，并分批加载其余封面", async
   )).toBe(true);
 });
 
+test("漩涡后排阴影等待最后一张封面和旋转动画都完成", async ({ page }) => {
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  await page.route("**/*-160.webp", async (route) => {
+    await gate;
+    await route.continue();
+  }, { times: 1 });
+  await page.goto("/film.html");
+  await waitForShelf(page);
+  const layout = page.locator('[data-action="layout"]');
+  const back = page.locator(".media-object").last();
+  try {
+    await layout.click();
+    await layout.click();
+    await expect(page.locator(".is-layout-instant")).toHaveCount(0);
+    await expect(page.locator(".media-object img[data-src]")).toHaveCount(0, { timeout: 15000 });
+    await expect(page.locator(".media-object").first()).not.toHaveCSS("box-shadow", "none");
+    expect(await back.evaluate((card) => getComputedStyle(card).boxShadow)).toBe("none");
+  } finally {
+    release();
+  }
+  await expect(back).not.toHaveCSS("box-shadow", "none");
+  await layout.click();
+  await layout.click();
+  await layout.click();
+  await expect(back).toHaveCSS("box-shadow", "none");
+  await expect(back).not.toHaveCSS("box-shadow", "none");
+});
+
 test("漩涡弱网限制等待数量，退出后只升级附近缩略图", async ({ page }) => {
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
