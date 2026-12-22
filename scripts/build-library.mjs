@@ -28,9 +28,9 @@ const coversDirectory = path.join(outputRoot, "public/covers");
 const mediaFile = path.join(outputRoot, "data/media.json");
 
 const sources = [
-  { type: "book", directory: "Project：存放项目的必要信息/閱讀書單 Book Tracker/書櫃" },
-  { type: "film", directory: "Project：存放项目的必要信息/影" },
-  { type: "music", directory: "Project：存放项目的必要信息/音" },
+  { type: "book", directory: "书影音库/閱讀書單 Book Tracker/書櫃" },
+  { type: "film", directory: "书影音库/影" },
+  { type: "music", directory: "书影音库/音" },
 ];
 
 function coverDestination(sourcePath, contents) {

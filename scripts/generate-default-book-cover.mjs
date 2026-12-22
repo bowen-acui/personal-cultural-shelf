@@ -9,7 +9,7 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const backgroundPath = path.join(projectRoot, "assets/default-book-cover-background.webp");
 const vaultRoot = resolveVaultRoot();
 const coverDirectory = path.join(vaultRoot, "照片/Project：存放项目的必要信息/閱讀書單 Book Tracker/封面");
-const bookDirectory = path.join(vaultRoot, "Project：存放项目的必要信息/閱讀書單 Book Tracker/書櫃");
+const bookDirectory = path.join(vaultRoot, "书影音库/閱讀書單 Book Tracker/書櫃");
 
 function titleSvg(title, width, height) {
   const characters = Array.from(title.trim());

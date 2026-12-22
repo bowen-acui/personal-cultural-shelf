@@ -54,7 +54,7 @@ npm run build:data
 遇到确认没有正式封面的书籍时，在书籍笔记中运行下列命令，会按 `书名` 生成只显示书名的默认封面，并把图片路径写回该笔记的 `封面` 字段：
 
 ```bash
-node scripts/generate-default-book-cover.mjs "Project：存放项目的必要信息/閱讀書單 Book Tracker/書櫃/书名.md"
+node scripts/generate-default-book-cover.mjs "书影音库/閱讀書單 Book Tracker/書櫃/书名.md"
 ```
 
 只对明确确认没有正式封面的笔记使用；已有封面或路径损坏时先核对来源，不要用默认图覆盖。

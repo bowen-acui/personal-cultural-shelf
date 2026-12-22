@@ -11,9 +11,9 @@ const buildScript = path.join(projectRoot, "scripts/build-library.mjs");
 const coverFixture = path.join(projectRoot, "public/covers/7617e4175015-320.webp");
 
 const sourceDirectories = {
-  book: "Project：存放项目的必要信息/閱讀書單 Book Tracker/書櫃",
-  film: "Project：存放项目的必要信息/影",
-  music: "Project：存放项目的必要信息/音",
+  book: "书影音库/閱讀書單 Book Tracker/書櫃",
+  film: "书影音库/影",
+  music: "书影音库/音",
 };
 
 async function createVault({ includeMissingCover }) {

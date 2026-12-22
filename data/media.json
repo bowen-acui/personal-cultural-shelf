@@ -169,6 +169,21 @@
     "rating": 5
   },
   {
+    "id": "book:穷查理宝典",
+    "type": "book",
+    "title": "穷查理宝典",
+    "creator": "彼得·考夫曼",
+    "cover": "public/covers/64ea47f4e5bf-320.webp",
+    "coverLarge": "public/covers/64ea47f4e5bf-720.webp",
+    "aspectRatio": 0.708197,
+    "categories": [
+      "投资",
+      "个人成长"
+    ],
+    "completedMonth": "2023-06",
+    "rating": 5
+  },
+  {
     "id": "book:人类群星闪耀时",
     "type": "book",
     "title": "人类群星闪耀时",
@@ -271,8 +286,8 @@
     "type": "book",
     "title": "王川宝典",
     "creator": "王川",
-    "cover": "public/covers/2ad2ac7cf116-320.webp",
-    "coverLarge": "public/covers/2ad2ac7cf116-720.webp",
+    "cover": "public/covers/2578fe7d1e15-320.webp",
+    "coverLarge": "public/covers/2578fe7d1e15-720.webp",
     "aspectRatio": 0.666667,
     "categories": [
       "投资"
@@ -1067,6 +1082,20 @@
     "rating": 4
   },
   {
+    "id": "book:30岁人生开挂7步法",
+    "type": "book",
+    "title": "30岁人生开挂7步法",
+    "creator": "自清",
+    "cover": "public/covers/fe380442187b-320.webp",
+    "coverLarge": "public/covers/fe380442187b-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "个人成长"
+    ],
+    "completedMonth": "2026-12",
+    "rating": 3
+  },
+  {
     "id": "book:巴拉巴西成功定律",
     "type": "book",
     "title": "巴拉巴西成功定律",
@@ -1557,6 +1586,20 @@
     "rating": 3
   },
   {
+    "id": "book:趋势跟踪（原书第5版）",
+    "type": "book",
+    "title": "趋势跟踪（原书第5版）",
+    "creator": "迈克尔·W.卡沃尔",
+    "cover": "public/covers/ef20ffc4e01c-320.webp",
+    "coverLarge": "public/covers/ef20ffc4e01c-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "投资"
+    ],
+    "completedMonth": "2026-12",
+    "rating": 3
+  },
+  {
     "id": "book:人生护城河",
     "type": "book",
     "title": "人生护城河",
@@ -2008,6 +2051,20 @@
     "rating": 2
   },
   {
+    "id": "book:期货市场技术分析",
+    "type": "book",
+    "title": "期货市场技术分析",
+    "creator": "约翰·墨菲",
+    "cover": "public/covers/0e5fbd0b3735-320.webp",
+    "coverLarge": "public/covers/0e5fbd0b3735-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "投资"
+    ],
+    "completedMonth": "2026-12",
+    "rating": 2
+  },
+  {
     "id": "book:世界上最快乐的人",
     "type": "book",
     "title": "世界上最快乐的人",
@@ -2390,6 +2447,19 @@
     ]
   },
   {
+    "id": "film:可能的爱",
+    "type": "film",
+    "title": "可能的爱",
+    "creator": "李沧东",
+    "cover": "public/covers/0d5dedbf6dbf-320.webp",
+    "coverLarge": "public/covers/0d5dedbf6dbf-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "爱情"
+    ]
+  },
+  {
     "id": "film:空枪",
     "type": "film",
     "title": "空枪",
@@ -2500,6 +2570,21 @@
     ]
   },
   {
+    "id": "film:哈莉·奎茵 第五季",
+    "type": "film",
+    "title": "哈莉·奎茵 第五季",
+    "creator": "Justin Halpern / Patrick Schumacker / Dean Lorey",
+    "cover": "public/covers/f9e7b5e39e7a-320.webp",
+    "coverLarge": "public/covers/f9e7b5e39e7a-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "犯罪",
+      "美剧"
+    ]
+  },
+  {
     "id": "film:坏蛋联盟2",
     "type": "film",
     "title": "坏蛋联盟2",
@@ -2510,6 +2595,34 @@
     "categories": [
       "动画",
       "喜剧"
+    ]
+  },
+  {
+    "id": "film:间谍过家家 第三季",
+    "type": "film",
+    "title": "间谍过家家 第三季",
+    "creator": "今井友纪子",
+    "cover": "public/covers/07424f18e53d-320.webp",
+    "coverLarge": "public/covers/07424f18e53d-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "动作"
+    ]
+  },
+  {
+    "id": "film:咔嗒咔嗒 第一季",
+    "type": "film",
+    "title": "咔嗒咔嗒 第一季",
+    "creator": "菅沼芙实彦",
+    "cover": "public/covers/758c926cb839-320.webp",
+    "coverLarge": "public/covers/758c926cb839-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "动作",
+      "奇幻"
     ]
   },
   {
@@ -2593,6 +2706,36 @@
     ]
   },
   {
+    "id": "film:我独自升级 第二季",
+    "type": "film",
+    "title": "我独自升级 第二季",
+    "creator": "中重俊祐",
+    "cover": "public/covers/67f55c1110b7-320.webp",
+    "coverLarge": "public/covers/67f55c1110b7-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "动作",
+      "奇幻"
+    ]
+  },
+  {
+    "id": "film:星期三 第二季",
+    "type": "film",
+    "title": "星期三 第二季",
+    "creator": "Alfred Gough / Miles Millar",
+    "cover": "public/covers/08729ee073e5-320.webp",
+    "coverLarge": "public/covers/08729ee073e5-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "悬疑",
+      "奇幻",
+      "喜剧",
+      "美剧"
+    ]
+  },
+  {
     "id": "film:一战再战",
     "type": "film",
     "title": "一战再战",
@@ -2617,6 +2760,19 @@
     "categories": [
       "剧情",
       "运动"
+    ]
+  },
+  {
+    "id": "film:毒液：最后一舞",
+    "type": "film",
+    "title": "毒液：最后一舞",
+    "creator": "凯莉·马塞尔",
+    "cover": "public/covers/3a94292bb5a1-320.webp",
+    "coverLarge": "public/covers/3a94292bb5a1-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻"
     ]
   },
   {
@@ -2645,6 +2801,20 @@
       "科幻",
       "剧情",
       "美剧"
+    ]
+  },
+  {
+    "id": "film:功夫熊猫4",
+    "type": "film",
+    "title": "功夫熊猫4",
+    "creator": "迈克·米切尔",
+    "cover": "public/covers/a8d68f96fd3e-320.webp",
+    "coverLarge": "public/covers/a8d68f96fd3e-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "冒险"
     ]
   },
   {
@@ -2738,6 +2908,20 @@
       "动作",
       "喜剧",
       "科幻"
+    ]
+  },
+  {
+    "id": "film:我独自升级 第一季",
+    "type": "film",
+    "title": "我独自升级 第一季",
+    "creator": "中重俊祐",
+    "cover": "public/covers/b0620d3e9e5f-320.webp",
+    "coverLarge": "public/covers/b0620d3e9e5f-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "动作",
+      "奇幻"
     ]
   },
   {
@@ -2839,6 +3023,21 @@
     ]
   },
   {
+    "id": "film:哈莉·奎茵 第四季",
+    "type": "film",
+    "title": "哈莉·奎茵 第四季",
+    "creator": "Justin Halpern / Patrick Schumacker / Dean Lorey",
+    "cover": "public/covers/63843f9a3c4f-320.webp",
+    "coverLarge": "public/covers/63843f9a3c4f-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "犯罪",
+      "美剧"
+    ]
+  },
+  {
     "id": "film:机器人之梦",
     "type": "film",
     "title": "机器人之梦",
@@ -2849,6 +3048,20 @@
     "categories": [
       "动画",
       "剧情"
+    ]
+  },
+  {
+    "id": "film:间谍过家家 第二季",
+    "type": "film",
+    "title": "间谍过家家 第二季",
+    "creator": "古桥一浩 / 原田孝宏",
+    "cover": "public/covers/2e3ba37dc6af-320.webp",
+    "coverLarge": "public/covers/2e3ba37dc6af-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "动作"
     ]
   },
   {
@@ -2950,6 +3163,21 @@
     ]
   },
   {
+    "id": "film:哈莉·奎茵 第三季",
+    "type": "film",
+    "title": "哈莉·奎茵 第三季",
+    "creator": "Justin Halpern / Patrick Schumacker / Dean Lorey",
+    "cover": "public/covers/4579540507a6-320.webp",
+    "coverLarge": "public/covers/4579540507a6-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "犯罪",
+      "美剧"
+    ]
+  },
+  {
     "id": "film:坏蛋联盟",
     "type": "film",
     "title": "坏蛋联盟",
@@ -2960,6 +3188,20 @@
     "categories": [
       "动画",
       "喜剧"
+    ]
+  },
+  {
+    "id": "film:间谍过家家 第一季",
+    "type": "film",
+    "title": "间谍过家家 第一季",
+    "creator": "古桥一浩",
+    "cover": "public/covers/6ca2bab9df85-320.webp",
+    "coverLarge": "public/covers/6ca2bab9df85-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "动作"
     ]
   },
   {
@@ -3075,18 +3317,32 @@
     ]
   },
   {
-    "id": "film:星期三",
+    "id": "film:星期三 第一季",
     "type": "film",
-    "title": "星期三",
-    "creator": "蒂姆·波顿",
-    "cover": "public/covers/6b819294c767-320.webp",
-    "coverLarge": "public/covers/6b819294c767-720.webp",
+    "title": "星期三 第一季",
+    "creator": "Alfred Gough / Miles Millar",
+    "cover": "public/covers/b9ffdf4e2c06-320.webp",
+    "coverLarge": "public/covers/b9ffdf4e2c06-720.webp",
     "aspectRatio": 0.666667,
     "categories": [
       "剧情",
       "悬疑",
       "奇幻",
-      "喜剧"
+      "喜剧",
+      "美剧"
+    ]
+  },
+  {
+    "id": "film:毒液2",
+    "type": "film",
+    "title": "毒液2",
+    "creator": "安迪·瑟金斯",
+    "cover": "public/covers/363fd408408b-320.webp",
+    "coverLarge": "public/covers/363fd408408b-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻"
     ]
   },
   {
@@ -3145,6 +3401,34 @@
     ]
   },
   {
+    "id": "film:失控玩家",
+    "type": "film",
+    "title": "失控玩家",
+    "creator": "肖恩·利维",
+    "cover": "public/covers/ebfecb105ef2-320.webp",
+    "coverLarge": "public/covers/ebfecb105ef2-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "喜剧",
+      "科幻"
+    ]
+  },
+  {
+    "id": "film:旺达与幻视",
+    "type": "film",
+    "title": "旺达与幻视",
+    "creator": "雅克·舍费尔",
+    "cover": "public/covers/12c054d66f13-320.webp",
+    "coverLarge": "public/covers/12c054d66f13-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧集",
+      "奇幻",
+      "科幻"
+    ]
+  },
+  {
     "id": "film:无职转生",
     "type": "film",
     "title": "无职转生",
@@ -3155,6 +3439,20 @@
     "categories": [
       "奇幻",
       "冒险"
+    ]
+  },
+  {
+    "id": "film:小林家的龙女仆 第二季",
+    "type": "film",
+    "title": "小林家的龙女仆 第二季",
+    "creator": "石原立也",
+    "cover": "public/covers/56f16adb248b-320.webp",
+    "coverLarge": "public/covers/56f16adb248b-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "奇幻"
     ]
   },
   {
@@ -3239,6 +3537,21 @@
     "aspectRatio": 0.666667,
     "categories": [
       "剧情",
+      "犯罪",
+      "美剧"
+    ]
+  },
+  {
+    "id": "film:哈莉·奎茵 第二季",
+    "type": "film",
+    "title": "哈莉·奎茵 第二季",
+    "creator": "Justin Halpern / Patrick Schumacker / Dean Lorey",
+    "cover": "public/covers/47a432d4a367-320.webp",
+    "coverLarge": "public/covers/47a432d4a367-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
       "犯罪",
       "美剧"
     ]
@@ -3395,6 +3708,34 @@
     ]
   },
   {
+    "id": "film:哈莉·奎茵 第一季",
+    "type": "film",
+    "title": "哈莉·奎茵 第一季",
+    "creator": "Justin Halpern / Patrick Schumacker / Dean Lorey",
+    "cover": "public/covers/ac9b30de78eb-320.webp",
+    "coverLarge": "public/covers/ac9b30de78eb-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "犯罪",
+      "美剧"
+    ]
+  },
+  {
+    "id": "film:饥饿站台",
+    "type": "film",
+    "title": "饥饿站台",
+    "creator": "加尔德·加兹特鲁·乌鲁蒂亚",
+    "cover": "public/covers/ad2e7fe5aa18-320.webp",
+    "coverLarge": "public/covers/ad2e7fe5aa18-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "科幻",
+      "惊悚"
+    ]
+  },
+  {
     "id": "film:极恶老大",
     "type": "film",
     "title": "极恶老大",
@@ -3446,6 +3787,20 @@
       "动作",
       "喜剧",
       "奇幻"
+    ]
+  },
+  {
+    "id": "film:流浪地球",
+    "type": "film",
+    "title": "流浪地球",
+    "creator": "郭帆",
+    "cover": "public/covers/ac1120792608-320.webp",
+    "coverLarge": "public/covers/ac1120792608-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "科幻",
+      "冒险",
+      "灾难"
     ]
   },
   {
@@ -3532,6 +3887,35 @@
     ]
   },
   {
+    "id": "film:亚当斯一家（2019 动画版）",
+    "type": "film",
+    "title": "亚当斯一家（2019 动画版）",
+    "creator": "康拉德·弗农 / 格雷格·蒂尔曼",
+    "cover": "public/covers/6e5ffd119e54-320.webp",
+    "coverLarge": "public/covers/6e5ffd119e54-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "奇幻",
+      "家庭"
+    ]
+  },
+  {
+    "id": "film:一拳超人 第二季",
+    "type": "film",
+    "title": "一拳超人 第二季",
+    "creator": "樱井亲良",
+    "cover": "public/covers/22b54ca561d1-320.webp",
+    "coverLarge": "public/covers/22b54ca561d1-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "动作",
+      "喜剧"
+    ]
+  },
+  {
     "id": "film:长安十二时辰",
     "type": "film",
     "title": "长安十二时辰",
@@ -3571,6 +3955,19 @@
       "剧情",
       "音乐",
       "传记"
+    ]
+  },
+  {
+    "id": "film:毒液：致命守护者",
+    "type": "film",
+    "title": "毒液：致命守护者",
+    "creator": "鲁本·弗雷斯彻",
+    "cover": "public/covers/dab756d00da8-320.webp",
+    "coverLarge": "public/covers/dab756d00da8-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻"
     ]
   },
   {
@@ -4023,6 +4420,20 @@
     ]
   },
   {
+    "id": "film:小林家的龙女仆 第一季",
+    "type": "film",
+    "title": "小林家的龙女仆 第一季",
+    "creator": "武本康弘",
+    "cover": "public/covers/a911bf57bca2-320.webp",
+    "coverLarge": "public/covers/a911bf57bca2-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "奇幻"
+    ]
+  },
+  {
     "id": "film:血观音",
     "type": "film",
     "title": "血观音",
@@ -4168,6 +4579,20 @@
     "categories": [
       "恐怖",
       "动作"
+    ]
+  },
+  {
+    "id": "film:功夫熊猫3",
+    "type": "film",
+    "title": "功夫熊猫3",
+    "creator": "吕寅荣 / 亚历山德罗·卡洛尼",
+    "cover": "public/covers/2d148b58b59c-320.webp",
+    "coverLarge": "public/covers/2d148b58b59c-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "冒险"
     ]
   },
   {
@@ -4709,6 +5134,20 @@
     ]
   },
   {
+    "id": "film:一拳超人 第一季",
+    "type": "film",
+    "title": "一拳超人 第一季",
+    "creator": "夏目真悟",
+    "cover": "public/covers/f584caefc5fd-320.webp",
+    "coverLarge": "public/covers/f584caefc5fd-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "动作",
+      "喜剧"
+    ]
+  },
+  {
     "id": "film:战狼",
     "type": "film",
     "title": "战狼",
@@ -4775,6 +5214,20 @@
     ]
   },
   {
+    "id": "film:超凡蜘蛛侠2",
+    "type": "film",
+    "title": "超凡蜘蛛侠2",
+    "creator": "马克·韦布",
+    "cover": "public/covers/f433fa7621bd-320.webp",
+    "coverLarge": "public/covers/f433fa7621bd-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
+    ]
+  },
+  {
     "id": "film:超能陆战队",
     "type": "film",
     "title": "超能陆战队",
@@ -4785,6 +5238,19 @@
     "categories": [
       "动画",
       "冒险"
+    ]
+  },
+  {
+    "id": "film:超体",
+    "type": "film",
+    "title": "超体",
+    "creator": "吕克·贝松",
+    "cover": "public/covers/c7d44e2f071d-320.webp",
+    "coverLarge": "public/covers/c7d44e2f071d-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻"
     ]
   },
   {
@@ -5330,6 +5796,20 @@
     ]
   },
   {
+    "id": "film:超凡蜘蛛侠",
+    "type": "film",
+    "title": "超凡蜘蛛侠",
+    "creator": "马克·韦布",
+    "cover": "public/covers/f3fb0fc10040-320.webp",
+    "coverLarge": "public/covers/f3fb0fc10040-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
+    ]
+  },
+  {
     "id": "film:独裁者",
     "type": "film",
     "title": "独裁者",
@@ -5620,6 +6100,20 @@
     "categories": [
       "动画",
       "喜剧"
+    ]
+  },
+  {
+    "id": "film:功夫熊猫2",
+    "type": "film",
+    "title": "功夫熊猫2",
+    "creator": "吕寅荣",
+    "cover": "public/covers/70bf0b805604-320.webp",
+    "coverLarge": "public/covers/70bf0b805604-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动画",
+      "喜剧",
+      "冒险"
     ]
   },
   {
@@ -6109,6 +6603,20 @@
     ]
   },
   {
+    "id": "film:第九区",
+    "type": "film",
+    "title": "第九区",
+    "creator": "尼尔·布洛姆坎普",
+    "cover": "public/covers/2a5f7b71c758-320.webp",
+    "coverLarge": "public/covers/2a5f7b71c758-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "科幻",
+      "动作",
+      "剧情"
+    ]
+  },
+  {
     "id": "film:斗牛",
     "type": "film",
     "title": "斗牛",
@@ -6226,6 +6734,20 @@
     "categories": [
       "喜剧",
       "美剧"
+    ]
+  },
+  {
+    "id": "film:守望者",
+    "type": "film",
+    "title": "守望者",
+    "creator": "扎克·施奈德",
+    "cover": "public/covers/a0a32f967953-320.webp",
+    "coverLarge": "public/covers/a0a32f967953-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "悬疑"
     ]
   },
   {
@@ -6365,6 +6887,20 @@
     ]
   },
   {
+    "id": "film:木乃伊3：龙帝之墓",
+    "type": "film",
+    "title": "木乃伊3：龙帝之墓",
+    "creator": "罗伯·科恩",
+    "cover": "public/covers/a232f788c21d-320.webp",
+    "coverLarge": "public/covers/a232f788c21d-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "冒险",
+      "奇幻"
+    ]
+  },
+  {
     "id": "film:贫民窟的百万富翁",
     "type": "film",
     "title": "贫民窟的百万富翁",
@@ -6444,6 +6980,20 @@
       "剧情",
       "犯罪",
       "惊悚"
+    ]
+  },
+  {
+    "id": "film:变形金刚",
+    "type": "film",
+    "title": "变形金刚",
+    "creator": "迈克尔·贝",
+    "cover": "public/covers/1e8219bf1c28-320.webp",
+    "coverLarge": "public/covers/1e8219bf1c28-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
     ]
   },
   {
@@ -6624,6 +7174,20 @@
     ]
   },
   {
+    "id": "film:我是传奇",
+    "type": "film",
+    "title": "我是传奇",
+    "creator": "弗朗西斯·劳伦斯",
+    "cover": "public/covers/37ca3b14370e-320.webp",
+    "coverLarge": "public/covers/37ca3b14370e-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "剧情",
+      "科幻",
+      "惊悚"
+    ]
+  },
+  {
     "id": "film:异邦人：无皇刃谭",
     "type": "film",
     "title": "异邦人：无皇刃谭",
@@ -6636,6 +7200,20 @@
       "动作",
       "武侠",
       "剧情"
+    ]
+  },
+  {
+    "id": "film:蜘蛛侠3",
+    "type": "film",
+    "title": "蜘蛛侠3",
+    "creator": "山姆·雷米",
+    "cover": "public/covers/69d69d1be800-320.webp",
+    "coverLarge": "public/covers/69d69d1be800-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
     ]
   },
   {
@@ -7109,6 +7687,20 @@
     ]
   },
   {
+    "id": "film:蜘蛛侠2",
+    "type": "film",
+    "title": "蜘蛛侠2",
+    "creator": "山姆·雷米",
+    "cover": "public/covers/de8a3492e657-320.webp",
+    "coverLarge": "public/covers/de8a3492e657-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
+    ]
+  },
+  {
     "id": "film:大只佬",
     "type": "film",
     "title": "大只佬",
@@ -7352,6 +7944,20 @@
     ]
   },
   {
+    "id": "film:蜘蛛侠",
+    "type": "film",
+    "title": "蜘蛛侠",
+    "creator": "山姆·雷米",
+    "cover": "public/covers/ff664d19b935-320.webp",
+    "coverLarge": "public/covers/ff664d19b935-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "科幻",
+      "冒险"
+    ]
+  },
+  {
     "id": "film:兵临城下",
     "type": "film",
     "title": "兵临城下",
@@ -7441,6 +8047,20 @@
     "categories": [
       "剧情",
       "传记"
+    ]
+  },
+  {
+    "id": "film:木乃伊归来",
+    "type": "film",
+    "title": "木乃伊归来",
+    "creator": "斯蒂芬·索莫斯",
+    "cover": "public/covers/73a42c187bd2-320.webp",
+    "coverLarge": "public/covers/73a42c187bd2-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "冒险",
+      "奇幻"
     ]
   },
   {
@@ -7680,6 +8300,20 @@
     "categories": [
       "喜剧",
       "爱情"
+    ]
+  },
+  {
+    "id": "film:木乃伊",
+    "type": "film",
+    "title": "木乃伊",
+    "creator": "斯蒂芬·索莫斯",
+    "cover": "public/covers/8724d1e15837-320.webp",
+    "coverLarge": "public/covers/8724d1e15837-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "动作",
+      "冒险",
+      "奇幻"
     ]
   },
   {
@@ -8305,6 +8939,20 @@
     ]
   },
   {
+    "id": "film:亚当斯一家（1991 真人版）",
+    "type": "film",
+    "title": "亚当斯一家（1991 真人版）",
+    "creator": "巴里·索南菲尔德",
+    "cover": "public/covers/c8b475846058-320.webp",
+    "coverLarge": "public/covers/c8b475846058-720.webp",
+    "aspectRatio": 0.666667,
+    "categories": [
+      "喜剧",
+      "奇幻",
+      "家庭"
+    ]
+  },
+  {
     "id": "film:纵横四海",
     "type": "film",
     "title": "纵横四海",
@@ -8824,6 +9472,21 @@
     "categories": []
   },
   {
+    "id": "music:Eason Third Encounter Concert Live",
+    "type": "music",
+    "title": "Eason Third Encounter Concert Live",
+    "creator": "陳奕迅",
+    "cover": "public/covers/a018e7d93bf8-320.webp",
+    "coverLarge": "public/covers/a018e7d93bf8-720.webp",
+    "aspectRatio": 1,
+    "categories": [
+      "粤语流行",
+      "华语流行音乐",
+      "汉语流行音乐",
+      "台湾流行音乐"
+    ]
+  },
+  {
     "id": "music:U 87",
     "type": "music",
     "title": "U 87",
@@ -9108,6 +9771,20 @@
     "categories": []
   },
   {
+    "id": "music:大雄",
+    "type": "music",
+    "title": "大雄",
+    "creator": "古巨基",
+    "cover": "public/covers/84b8c4b199e4-320.webp",
+    "coverLarge": "public/covers/84b8c4b199e4-720.webp",
+    "aspectRatio": 1,
+    "categories": [
+      "粤语流行",
+      "汉语流行音乐",
+      "华语流行音乐"
+    ]
+  },
+  {
     "id": "music:Shirley's Era",
     "type": "music",
     "title": "Shirley's Era",
@@ -9137,6 +9814,23 @@
     "aspectRatio": 1,
     "categories": [
       "C-pop"
+    ]
+  },
+  {
+    "id": "music:who cares？",
+    "type": "music",
+    "title": "who cares？",
+    "creator": "胡彥斌",
+    "cover": "public/covers/1cb0777e111b-320.webp",
+    "coverLarge": "public/covers/1cb0777e111b-720.webp",
+    "aspectRatio": 1,
+    "categories": [
+      "古风音乐",
+      "华语流行音乐",
+      "汉语流行音乐",
+      "台湾流行音乐",
+      "中国节奏蓝调",
+      "中国嘻哈"
     ]
   },
   {
@@ -9172,6 +9866,19 @@
     "coverLarge": "public/covers/929e15b3296d-720.webp",
     "aspectRatio": 1,
     "categories": []
+  },
+  {
+    "id": "music:Edmond Hits 48 新曲 & 精選",
+    "type": "music",
+    "title": "Edmond Hits 48 新曲 & 精選",
+    "creator": "梁漢文",
+    "cover": "public/covers/db1823aa5853-320.webp",
+    "coverLarge": "public/covers/db1823aa5853-720.webp",
+    "aspectRatio": 1,
+    "categories": [
+      "粤语流行",
+      "汉语流行音乐"
+    ]
   },
   {
     "id": "music:曹操",
@@ -9274,6 +9981,20 @@
     ]
   },
   {
+    "id": "music:我本人",
+    "type": "music",
+    "title": "我本人",
+    "creator": "吳雨霏",
+    "cover": "public/covers/41e93e0a56d5-320.webp",
+    "coverLarge": "public/covers/41e93e0a56d5-720.webp",
+    "aspectRatio": 1,
+    "categories": [
+      "粤语流行",
+      "汉语流行音乐",
+      "台湾流行音乐"
+    ]
+  },
+  {
     "id": "music:莫愁乡",
     "type": "music",
     "title": "莫愁乡",
@@ -9332,6 +10053,21 @@
     "aspectRatio": 1,
     "categories": [
       "J-Pop"
+    ]
+  },
+  {
+    "id": "music:趙小雷",
+    "type": "music",
+    "title": "趙小雷",
+    "creator": "赵雷",
+    "cover": "public/covers/fb46822bb7da-320.webp",
+    "coverLarge": "public/covers/fb46822bb7da-720.webp",
+    "aspectRatio": 1,
+    "categories": [
+      "中国摇滚",
+      "中国独立音乐",
+      "汉语流行音乐",
+      "华语流行音乐"
     ]
   },
   {
@@ -11120,6 +11856,18 @@
     "aspectRatio": 1,
     "categories": [
       "Pop"
+    ]
+  },
+  {
+    "id": "music:HEART MAID",
+    "type": "music",
+    "title": "HEART MAID",
+    "creator": "SUNMI",
+    "cover": "public/covers/add1f33dc6c9-320.webp",
+    "coverLarge": "public/covers/add1f33dc6c9-720.webp",
+    "aspectRatio": 1,
+    "categories": [
+      "韩语流行"
     ]
   },
   {
