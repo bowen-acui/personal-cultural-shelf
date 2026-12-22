@@ -1,8 +1,9 @@
-import { categoryCounts, toggleCategory } from "./lib/catalog.js?v=27";
-import { loadMediaData } from "./lib/media-data.js?v=27";
-import { coverRatio, createPosterCanvas } from "./lib/poster.js?v=27";
-import { pathForType, typeFromPath } from "./lib/routes.js?v=27";
-import { createScatterLayout, createTidyLayout, createVortexLayout, placementIntersectsViewportMargin, stageHeightFor, topVortexLayerIndexes, viewportPriorityIndexes } from "./lib/layouts.js?v=27";
+import { loadCover, retryFailedCovers, thumbnailFor } from "./lib/covers.js?v=28";
+import { categoryCounts, toggleCategory } from "./lib/catalog.js?v=28";
+import { loadMediaData } from "./lib/media-data.js?v=28";
+import { coverRatio, createPosterCanvas } from "./lib/poster.js?v=28";
+import { pathForType, typeFromPath } from "./lib/routes.js?v=28";
+import { createScatterLayout, createTidyLayout, createVortexLayout, placementIntersectsViewportMargin, stageHeightFor, topVortexLayerIndexes, viewportPriorityIndexes } from "./lib/layouts.js?v=28";
 
 const typeLabels = { book: "书", film: "影", music: "音" };
 const pageMeta = {
@@ -28,6 +29,8 @@ let posterUrl = null;
 const COVER_PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 const VORTEX_COVER_BATCH_SIZE = 16;
 const VORTEX_COVER_BATCH_INTERVAL = 32;
+const loadingThumbnails = new Map();
+let batchTimer = 0;
 let coverObserver = null;
 let hydrationGeneration = 0;
 let layoutGeneration = 0;
@@ -140,45 +143,78 @@ function setObjectPlacement(object, place, delay) {
   object.style.setProperty("--delay", `${delay}ms`);
 }
 
-function hydrateObject(object, highPriority = false) {
-  const image = object?.querySelector("img");
-  if (!image) return null;
+function hydrateObject(object, highPriority = false, settled) {
+  const image = object.querySelector("img");
   if (highPriority) image.fetchPriority = "high";
-  if (!image.dataset.src) return image;
-  if (image.dataset.srcset) image.srcset = image.dataset.srcset;
-  image.src = image.dataset.src;
-  image.removeAttribute("data-srcset");
-  image.removeAttribute("data-src");
+  const cover = image.dataset.src;
+  if (!cover) return;
+  const source = state.mode === "vortex" ? thumbnailFor(cover) : cover;
+  delete image.dataset.src;
   coverObserver?.unobserve(object);
-  return image;
+  loadCover(image, source, cover, settled);
 }
 
 function cancelHydrationWork() {
   hydrationGeneration += 1;
   coverObserver?.disconnect();
   coverObserver = null;
+  clearTimeout(batchTimer);
+  batchTimer = 0;
+  for (const [image, cover] of loadingThumbnails) {
+    image.onload = image.onerror = null;
+    image.dataset.src = cover;
+    image.src = COVER_PLACEHOLDER;
+  }
+  loadingThumbnails.clear();
   return hydrationGeneration;
 }
 
-function refreshHydration(objects, placements) {
+function loadVortex(objects, placements, priority, generation) {
+  const ordered = new Set([...priority, ...topVortexLayerIndexes(placements), ...objects.keys()]);
+  const pending = [...ordered].filter((index) => {
+    const image = objects[index].querySelector("img");
+    if (image.src.endsWith("-160.webp") && image.naturalWidth > 1) delete image.dataset.src;
+    return image.dataset.src;
+  });
+  let offset = 0;
+  function schedule() {
+    if (offset < pending.length && !batchTimer && generation === hydrationGeneration) {
+      batchTimer = setTimeout(loadBatch, VORTEX_COVER_BATCH_INTERVAL);
+    }
+  }
+  function loadBatch() {
+    batchTimer = 0;
+    if (generation !== hydrationGeneration || !navigator.onLine) return;
+    while (offset < pending.length && loadingThumbnails.size < VORTEX_COVER_BATCH_SIZE) {
+      const index = pending[offset++];
+      const object = objects[index];
+      const image = object.querySelector("img");
+      if (!image.dataset.src) continue;
+      loadingThumbnails.set(image, image.dataset.src);
+      hydrateObject(object, priority.includes(index), () => {
+        loadingThumbnails.delete(image);
+        schedule();
+      });
+    }
+  }
+  loadBatch();
+}
+
+function refreshHydration(objects, placements, viewport) {
   const generation = cancelHydrationWork();
-  const viewport = stageViewport();
-  stage.querySelectorAll(".media-object img").forEach((image) => { image.fetchPriority = "auto"; });
-  viewportPriorityIndexes(placements, viewport).forEach((index) => hydrateObject(objects[index], true));
+  stage.querySelectorAll('.media-object img[fetchpriority="high"]').forEach((image) => { image.fetchPriority = "auto"; });
+  const priority = viewportPriorityIndexes(placements, viewport);
   if (state.mode === "vortex") {
-    topVortexLayerIndexes(placements).forEach((index) => hydrateObject(objects[index]));
-    const pending = objects.filter((object) => object.querySelector("img")?.dataset.src);
-    let offset = 0;
-    const loadBatch = () => {
-      if (generation !== hydrationGeneration) return;
-      const end = offset + VORTEX_COVER_BATCH_SIZE;
-      pending.slice(offset, end).forEach((object) => hydrateObject(object));
-      offset = end;
-      if (offset < pending.length) setTimeout(loadBatch, VORTEX_COVER_BATCH_INTERVAL);
-    };
-    if (pending.length) setTimeout(loadBatch, VORTEX_COVER_BATCH_INTERVAL);
+    priority.forEach((index) => { objects[index].querySelector("img").fetchPriority = "high"; });
+    loadVortex(objects, placements, priority, generation);
     return;
   }
+  // 退出漩涡时先保留缩略图，只为即将进入视口的卡片换清晰图。
+  objects.forEach((object) => {
+    const image = object.querySelector("img");
+    if (image.src.endsWith("-160.webp")) image.dataset.src = state.items[Number(object.dataset.index)].cover;
+  });
+  priority.forEach((index) => hydrateObject(objects[index], true));
   if (typeof IntersectionObserver !== "function") {
     objects.forEach((object) => hydrateObject(object));
     return;
@@ -202,6 +238,16 @@ function placementFor(items) {
   if (state.mode === "tidy") return createTidyLayout(items, viewport, state.type);
   if (state.mode === "vortex") return createVortexLayout(items, viewport, state.type);
   return createScatterLayout(items, viewport, state.seed, state.type);
+}
+
+function updateStage(objects, layout, viewport) {
+  stage.dataset.mode = state.mode;
+  stage.dataset.mediaType = state.type;
+  stage.style.height = `${stageHeightFor(layout, state.mode)}px`;
+  layoutAction.textContent = layoutLabels[state.mode];
+  layoutAction.setAttribute("aria-label", `当前排布：${layoutLabels[state.mode]}，点击换下一种`);
+  // 布局变矮时，浏览器可能把原来的滚动位置拉回页面底部。
+  refreshHydration(objects, layout, viewport.top > 0 ? stageViewport() : viewport);
 }
 
 function applyLayout() {
@@ -232,12 +278,7 @@ function applyLayout() {
     object.classList.toggle("is-layout-instant", !animate);
     setObjectPlacement(object, place, animate ? Math.min(index * (state.mode === "vortex" ? 8 : 18), 160) : 0);
   });
-  stage.dataset.mode = state.mode;
-  stage.dataset.mediaType = state.type;
-  stage.style.height = `${stageHeightFor(layout, state.mode)}px`;
-  layoutAction.textContent = layoutLabels[state.mode];
-  layoutAction.setAttribute("aria-label", `当前排布：${layoutLabels[state.mode]}，点击换下一种`);
-  refreshHydration(visible, layout);
+  updateStage(visible, layout, viewport);
   clearTimeout(layoutReleaseTimer);
   const duration = state.mode === "scatter" ? 180 : state.mode === "tidy" ? 700 : 900;
   layoutReleaseTimer = setTimeout(() => {
@@ -320,20 +361,17 @@ function closeWork({ restoreFocus = false, morph = false } = {}) {
 function createObject(item, index, placement) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "media-object is-layout-instant";
+  button.className = "media-object";
   button.dataset.index = index;
   button.dataset.categories = item.categories.join("|");
   button.setAttribute("aria-label", label(item));
   const image = document.createElement("img");
   image.src = COVER_PLACEHOLDER;
   image.dataset.src = item.cover;
-  if (item.coverLarge) image.dataset.srcset = `${item.cover} 320w, ${item.coverLarge} 720w`;
-  image.sizes = state.type === "music" ? "(max-width: 639px) 20vw, 8vw" : "(max-width: 639px) 25vw, 10vw";
   image.alt = label(item);
   image.width = 320;
   image.height = Math.round(320 / coverRatio(item.type));
   image.decoding = "async";
-  image.fetchPriority = "auto";
   const information = document.createElement("span");
   information.className = "object-info";
   information.id = `object-info-${state.type}-${index}`;
@@ -365,10 +403,8 @@ function openWork(item, trigger) {
   workFlip.dataset.titleLength = item.title.length > 42 ? "long" : "short";
   workDialog.style.setProperty("--detail-ratio", coverRatio(item.type));
   const cover = document.querySelector("#work-cover");
-  if (item.coverLarge) cover.srcset = `${item.cover} 320w, ${item.coverLarge} 720w`;
-  else cover.removeAttribute("srcset");
-  cover.src = item.coverLarge || item.cover;
-  cover.sizes = "(max-width: 639px) 72vw, 360px";
+  cover.fetchPriority = "high";
+  loadCover(cover, item.coverLarge || item.cover, item.cover);
   cover.alt = label(item);
   document.querySelector("#work-type").textContent = typeLabels[item.type];
   document.querySelector("#work-title").textContent = item.title;
@@ -440,17 +476,20 @@ function updatePageMeta() {
 }
 
 function render() {
-  cancelHydrationWork();
+  clearTimeout(layoutReleaseTimer);
   stage.classList.remove("shelf-state");
   const initialLayout = placementFor(state.items);
-  const objects = state.items.map((item, index) => createObject(item, index, initialLayout[index]));
-  stage.dataset.mode = state.mode;
-  stage.dataset.mediaType = state.type;
-  stage.style.height = `${stageHeightFor(initialLayout, state.mode)}px`;
+  const viewport = stageViewport();
+  const priority = new Set(viewportPriorityIndexes(initialLayout, viewport));
+  const objects = state.items.map((item, index) => {
+    const object = createObject(item, index, initialLayout[index]);
+    if (priority.has(index)) hydrateObject(object, true);
+    return object;
+  });
   stage.replaceChildren(...objects);
   document.querySelector("#item-count").textContent = state.items.length;
-  updatePageMeta();
-  filter(state.category);
+  updateFilterActionLabel();
+  updateStage(objects, initialLayout, viewport);
   stage.setAttribute("aria-busy", "false");
   setShelfActionsEnabled(true);
 }
@@ -485,7 +524,7 @@ function renderFilters() {
   filterPanel.replaceChildren(...[["全部", state.items.length], ...categoryCounts(state.items)].map(([category, count]) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "filter-pill";
+    button.className = category === "全部" ? "filter-pill is-active" : "filter-pill";
     button.dataset.category = category;
     button.setAttribute("aria-pressed", String(category === "全部"));
     button.textContent = `${category} ${count}`;
@@ -561,14 +600,23 @@ async function createPoster() {
   const posterTrigger = transientTrigger.owner === "share" ? transientTrigger.trigger : shareAction;
   const mediaType = state.type;
   const items = state.picked.map((index) => {
-    const object = stage.querySelector(`[data-index="${index}"]`);
-    return { image: hydrateObject(object) };
+    const item = state.items[index];
+    const image = new Image();
+    image.alt = label(item);
+    image.src = item.coverLarge || item.cover;
+    return { image, item };
   });
   posterController = controller;
   const timer = setTimeout(() => controller.abort(new Error("海报生成超时，请重试")), 20_000);
   try {
-    await Promise.all(items.map(async ({ image }) => {
-      if (!image.complete || image.naturalWidth <= 1) await waitForPosterImage(image, signal);
+    await Promise.all(items.map(async ({ image, item }) => {
+      try {
+        await waitForPosterImage(image, signal);
+      } catch (error) {
+        if (signal.aborted || !item.coverLarge) throw error;
+        image.src = item.cover;
+        await waitForPosterImage(image, signal);
+      }
       assertCurrentPosterJob(generation, controller);
       await awaitPosterStep(image.decode(), signal);
       assertCurrentPosterJob(generation, controller);
@@ -615,13 +663,13 @@ function enableDrag(object, event) {
   const start = { x: event.clientX, y: event.clientY, left: Number.parseFloat(object.style.getPropertyValue("--left")) || object.offsetLeft, top: Number.parseFloat(object.style.getPropertyValue("--top")) || object.offsetTop };
   let moved = false;
   let finished = false;
+  const maxLeft = Math.max(stage.clientWidth - object.offsetWidth, 0);
+  const maxTop = Math.max(stage.clientHeight - object.offsetHeight, 0);
   const move = (next) => {
     const dx = next.clientX - start.x;
     const dy = next.clientY - start.y;
     moved ||= Math.hypot(dx, dy) > 6;
     if (!moved) return;
-    const maxLeft = Math.max(stage.clientWidth - object.offsetWidth, 0);
-    const maxTop = Math.max(stage.clientHeight - object.offsetHeight, 0);
     object.style.setProperty("--left", `${Math.min(Math.max(start.left + dx, 0), maxLeft)}px`);
     object.style.setProperty("--top", `${Math.min(Math.max(start.top + dy, 0), maxTop)}px`);
     state.dragging = true;
@@ -716,7 +764,7 @@ stage.addEventListener("click", (event) => { if (event.target.closest('[data-act
 stage.addEventListener("click", (event) => {
   const object = event.target.closest(".media-object");
   if (!object || state.dragging) return;
-  hydrateObject(object);
+  hydrateObject(object, true);
   const index = Number(object.dataset.index); const position = state.picked.indexOf(index);
   if (!state.picking) { openWork(state.items[index], object); return; }
   if (position >= 0) state.picked.splice(position, 1); else if (state.picked.length < 5) state.picked.push(index);
@@ -825,6 +873,29 @@ document.addEventListener("keydown", (event) => {
   else if (state.picking) startPicking(false);
   else if (posterDialog?.open) closePoster({ restoreFocus: true });
 });
+addEventListener("online", () => {
+  if (loadStatus !== "ready") return;
+  if (workDialog.open) retryFailedCovers(workDialog);
+  stage.querySelectorAll("img[data-failed-cover]").forEach((image) => {
+    image.dataset.src = image.dataset.failedCover;
+    delete image.dataset.failedCover;
+  });
+  const objects = [...stage.querySelectorAll(".media-object:not(.is-dimmed)")];
+  const layout = placementFor(objects.map((object) => state.items[Number(object.dataset.index)]));
+  refreshHydration(objects, layout, stageViewport());
+});
+
 let resizeFrame = 0;
-addEventListener("resize", () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(() => { updateFilterActionLabel(); applyLayout(); }); });
+let layoutWidth = document.documentElement.clientWidth;
+addEventListener("resize", () => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    const width = document.documentElement.clientWidth;
+    if (width === layoutWidth && state.mode !== "vortex") return;
+    layoutWidth = width;
+    if (loadStatus !== "ready") return;
+    updateFilterActionLabel();
+    applyLayout();
+  });
+});
 load();

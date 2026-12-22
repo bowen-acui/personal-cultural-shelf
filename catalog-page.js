@@ -1,6 +1,7 @@
-import { categoryCounts, filterCatalog } from "./lib/catalog.js?v=27";
-import { loadMediaData } from "./lib/media-data.js?v=27";
-import { coverRatio } from "./lib/poster.js?v=27";
+import { loadCover, retryFailedCovers } from "./lib/covers.js?v=28";
+import { categoryCounts, filterCatalog } from "./lib/catalog.js?v=28";
+import { loadMediaData } from "./lib/media-data.js?v=28";
+import { coverRatio } from "./lib/poster.js?v=28";
 
 const labels = { book: "书", film: "影", music: "音" };
 const grid = document.querySelector("#catalog-grid");
@@ -24,13 +25,12 @@ function card(item) {
   article.style.setProperty("--ratio", coverRatio(item.type));
   article.setAttribute("role", "listitem");
   const image = document.createElement("img");
-  image.src = item.cover;
-  if (item.coverLarge) image.srcset = `${item.cover} 320w, ${item.coverLarge} 720w`;
-  image.sizes = "(max-width: 639px) 42vw, 180px";
   image.alt = [item.title, item.creator].filter(Boolean).join("，");
   image.width = 320;
   image.height = Math.round(320 / coverRatio(item.type));
   image.loading = "lazy";
+  image.decoding = "async";
+  loadCover(image, item.cover);
   const title = document.createElement("strong");
   const meta = document.createElement("small");
   title.textContent = item.title;
@@ -128,6 +128,7 @@ async function load() {
   return loadInFlight;
 }
 
+addEventListener("online", () => retryFailedCovers(grid));
 search.addEventListener("input", () => { clearTimeout(renderTimer); renderTimer = setTimeout(render, 120); });
 type.addEventListener("change", () => { renderCategories(); render(); });
 category.addEventListener("change", render);

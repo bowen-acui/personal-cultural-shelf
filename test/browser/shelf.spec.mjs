@@ -62,6 +62,49 @@ test("漩涡保留首批高优先级封面，并分批加载其余封面", async
   )).toBe(true);
 });
 
+test("漩涡弱网限制等待数量，退出后只升级附近缩略图", async ({ page }) => {
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  await page.route("**/*-160.webp", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/film.html");
+  await waitForShelf(page);
+  const layout = page.locator('[data-action="layout"]');
+  const thumbnails = page.locator('.media-object img[src$="-160.webp"]');
+  try {
+    await layout.click();
+    await layout.click();
+    await expect(thumbnails.first()).toBeAttached();
+    await expect(page.locator(".is-layout-instant")).toHaveCount(0);
+    expect(await thumbnails.count()).toBeLessThanOrEqual(16);
+    await layout.click();
+  } finally {
+    release();
+  }
+  await expect(page.locator(".is-layout-instant")).toHaveCount(0);
+  expect(await page.locator(".media-object img[data-src]").count()).toBeGreaterThan(300);
+});
+
+test("封面首次失败后恢复，详情大图失败时回退到普通封面", async ({ page }) => {
+  let firstUrl;
+  let attempts = 0;
+  await page.route("**/*-320.webp", (route) => {
+    firstUrl ??= route.request().url();
+    if (route.request().url() === firstUrl && ++attempts === 1) return route.abort();
+    return route.continue();
+  });
+  await page.route("**/*-720.webp", (route) => route.abort());
+  await page.goto("/film.html");
+  await waitForShelf(page);
+  await expect.poll(() => attempts).toBe(2);
+  await page.locator(".media-object").first().dispatchEvent("click");
+  await expect.poll(() => page.locator("#work-cover").evaluate((img) =>
+    img.naturalWidth > 1 && img.currentSrc.endsWith("-320.webp"),
+  )).toBe(true);
+});
+
 test("选择分类后再次点击同一分类会取消，非匹配封面保留轻微退后感", async ({ page }) => {
   await page.goto("/");
   await waitForShelf(page);

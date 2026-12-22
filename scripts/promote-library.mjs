@@ -74,7 +74,7 @@ function validateManifest(value, label) {
   if (value.data.path !== "data/media.json") throw new Error(`${label} has an invalid data path`);
   if (value.font.path !== "public/fonts/lxgw-wenkai-subset.woff2") throw new Error(`${label} has an invalid font path`);
   const coverPaths = value.covers.map((entry) => entry.path);
-  if (coverPaths.some((entry) => !/^public\/covers\/[a-f0-9]{12}-(?:320|720)\.webp$/.test(entry))) {
+  if (coverPaths.some((entry) => !/^public\/covers\/[a-f0-9]{12}-(?:160|320|720)\.webp$/.test(entry))) {
     throw new Error(`${label} has an invalid cover path`);
   }
   if (JSON.stringify(coverPaths) !== JSON.stringify([...new Set(coverPaths)].sort())) {

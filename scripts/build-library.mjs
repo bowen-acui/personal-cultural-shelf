@@ -48,6 +48,7 @@ async function copyCover(sourceCover) {
   if (!outputName) return null;
   const dimensions = await sharp(contents).metadata();
   if (!dimensions.width || !dimensions.height) throw new Error("invalid-cover");
+  const thumbnailPath = path.join(coversDirectory, `${outputName}-160.webp`);
   const smallPath = path.join(coversDirectory, `${outputName}-320.webp`);
   const largePath = path.join(coversDirectory, `${outputName}-720.webp`);
   // outputName 是内容哈希，同名即同内容：两档产物都在就没有重编码的必要。
@@ -61,6 +62,12 @@ async function copyCover(sourceCover) {
       .resize({ width: 720, withoutEnlargement: true })
       .webp({ quality: 84, effort: 4 })
       .toFile(largePath);
+  }
+  if (!await access(thumbnailPath).then(() => true, () => false)) {
+    await sharp(smallPath)
+      .resize({ width: 160, withoutEnlargement: true })
+      .webp({ quality: 78 })
+      .toFile(thumbnailPath);
   }
   return {
     small: `public/covers/${outputName}-320.webp`,
@@ -136,7 +143,11 @@ async function buildLibrary() {
   const temporaryFile = `${mediaFile}.tmp`;
   await writeFile(temporaryFile, `${JSON.stringify(collections, null, 2)}\n`, "utf8");
   await rename(temporaryFile, mediaFile);
-  const referenced = new Set(collections.flatMap((item) => [path.basename(item.cover), path.basename(item.coverLarge)]));
+  const referenced = new Set(collections.flatMap((item) => [
+    path.basename(item.cover).replace("-320.webp", "-160.webp"),
+    path.basename(item.cover),
+    path.basename(item.coverLarge),
+  ]));
   const existingCovers = await readdir(coversDirectory);
   for (const orphan of orphanCoverNames(existingCovers, referenced)) await rm(path.join(coversDirectory, orphan));
   const counts = collections.reduce((result, item) => { result[item.type] = (result[item.type] ?? 0) + 1; return result; }, {});

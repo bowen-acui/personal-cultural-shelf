@@ -32,6 +32,7 @@ test("generated media catalog contains the three real shelves", async () => {
   assert.ok(records.filter((item) => item.type === "book" && item.completedMonth).every((item) => /^\d{4}-\d{2}$/.test(item.completedMonth)));
   assert.ok(records.filter((item) => item.rating !== undefined).every((item) => Number.isInteger(item.rating) && item.rating >= 1 && item.rating <= 5));
   assert.ok(records.filter((item) => item.type !== "book").every((item) => !Object.hasOwn(item, "rating")));
+  await Promise.all(records.map((item) => access(new URL(`../${item.cover.replace("-320.webp", "-160.webp")}`, import.meta.url))));
   await Promise.all(records.map((item) => access(new URL(`../${item.cover}`, import.meta.url))));
   await Promise.all(records.map((item) => access(new URL(`../${item.coverLarge}`, import.meta.url))));
 });

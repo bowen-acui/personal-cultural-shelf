@@ -65,7 +65,7 @@ node scripts/generate-default-book-cover.mjs "书影音库/閱讀書單 Book Tra
 
 如果 Obsidian 不在默认位置，可以通过 `OBSIDIAN_VAULT=/path/to/阿崔 npm run build:data` 指定只读数据源。
 
-生成结果位于 `data/media.json` 与 `public/covers/`。构建会为每张封面生成 320px 与 720px 的 WebP 响应式资源，并记录真实封面宽高比，页面通过 `srcset` 按设备选择尺寸。`npm run data:check` 只构建临时候选并在存在已完成但缺封面的 Obsidian 笔记时失败；`npm run build:data` 只有候选通过后才原子替换正式数据、封面与字体。完整霞鹜文楷及许可证保存在 `assets/fonts/`，仅用于构建；公开站点只提供子集 WOFF2，不依赖第三方字体 CDN。更新数据后须提交生成结果到 GitHub，合并到 `main` 才会发布到 Pages。
+生成结果位于 `data/media.json` 与 `public/covers/`。构建会为每张封面生成 160px、320px 与 720px 三档 WebP 资源，并记录真实封面宽高比。漩涡按需补载 160px 缩略图，陈列和目录使用 320px，详情与分享海报优先使用 720px。`npm run data:check` 只构建临时候选并在存在已完成但缺封面的 Obsidian 笔记时失败；`npm run build:data` 只有候选通过后才原子替换正式数据、封面与字体。完整霞鹜文楷及许可证保存在 `assets/fonts/`，仅用于构建；公开站点只提供子集 WOFF2，不依赖第三方字体 CDN。更新数据后须提交生成结果到 GitHub，合并到 `main` 才会发布到 Pages。
 
 正式提升使用项目级 `.library-promotion.lock` 防止并发。若异常退出留下锁，先核对锁内 PID 和同步进程；确认无人运行后再处理锁。若同时存在 `.task2-library-backup`，先核对恢复状态，不要直接删除备份。
 

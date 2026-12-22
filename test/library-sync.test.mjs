@@ -60,6 +60,7 @@ test("candidate build writes one valid record when every publishable note has a 
     const records = JSON.parse(await readFile(path.join(outputRoot, "data/media.json"), "utf8"));
     assert.deepEqual(records.map((record) => record.title), ["有效作品"]);
     assert.ok(records[0].cover.endsWith("-320.webp"));
+    await readFile(path.join(outputRoot, records[0].cover.replace("-320.webp", "-160.webp")));
     assert.ok(records[0].coverLarge.endsWith("-720.webp"));
     assert.equal(records[0].aspectRatio, 1);
   } finally {
