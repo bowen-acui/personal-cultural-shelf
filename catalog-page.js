@@ -1,7 +1,7 @@
-import { loadCover, retryFailedCovers } from "./lib/covers.js?v=29";
-import { categoryCounts, filterCatalog } from "./lib/catalog.js?v=29";
-import { loadMediaData } from "./lib/media-data.js?v=29";
-import { coverRatio } from "./lib/poster.js?v=29";
+import { loadCover, retryFailedCovers } from "./lib/covers.js?v=30";
+import { categoryCounts, filterCatalog } from "./lib/catalog.js?v=30";
+import { loadMediaData } from "./lib/media-data.js?v=30";
+import { coverRatio } from "./lib/poster.js?v=30";
 
 const labels = { book: "书", film: "影", music: "音" };
 const grid = document.querySelector("#catalog-grid");
@@ -42,6 +42,7 @@ function card(item) {
 
 function render() {
   if (loadStatus !== "ready") return;
+  clearTimeout(renderTimer);
   const generation = ++renderGeneration;
   const source = type.value === "全部" ? data : data.filter((item) => item.type === type.value);
   const results = filterCatalog(source, search.value, category.value);
@@ -129,7 +130,10 @@ async function load() {
 }
 
 addEventListener("online", () => retryFailedCovers(grid));
-search.addEventListener("input", () => { clearTimeout(renderTimer); renderTimer = setTimeout(render, 120); });
+search.addEventListener("input", (event) => {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(render, event.isComposing ? 120 : 60);
+});
 type.addEventListener("change", () => { renderCategories(); render(); });
 category.addEventListener("change", render);
 load();

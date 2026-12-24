@@ -1,9 +1,9 @@
-import { loadCover, retryFailedCovers, thumbnailFor } from "./lib/covers.js?v=29";
-import { categoryCounts, toggleCategory } from "./lib/catalog.js?v=29";
-import { loadMediaData } from "./lib/media-data.js?v=29";
-import { coverRatio, createPosterCanvas } from "./lib/poster.js?v=29";
-import { pathForType, typeFromPath } from "./lib/routes.js?v=29";
-import { createScatterLayout, createTidyLayout, createVortexLayout, placementIntersectsViewportMargin, stageHeightFor, topVortexLayerIndexes, viewportPriorityIndexes } from "./lib/layouts.js?v=29";
+import { loadCover, retryFailedCovers, thumbnailFor } from "./lib/covers.js?v=30";
+import { categoryCounts, toggleCategory } from "./lib/catalog.js?v=30";
+import { loadMediaData } from "./lib/media-data.js?v=30";
+import { coverRatio, createPosterCanvas } from "./lib/poster.js?v=30";
+import { pathForType, typeFromPath } from "./lib/routes.js?v=30";
+import { createScatterLayout, createTidyLayout, createVortexLayout, placementIntersectsViewportMargin, stageHeightFor, topVortexLayerIndexes, viewportPriorityIndexes } from "./lib/layouts.js?v=30";
 
 const typeLabels = { book: "书", film: "影", music: "音" };
 const pageMeta = {
@@ -28,7 +28,7 @@ let transientTrigger = { owner: null, trigger: null };
 let posterUrl = null;
 const COVER_PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 const VORTEX_COVER_BATCH_SIZE = 16;
-const VORTEX_COVER_BATCH_INTERVAL = 32;
+const VORTEX_COVER_BATCH_INTERVAL = 16;
 const loadingThumbnails = new Map();
 const pendingVortexCovers = new Set();
 let batchTimer = 0;
@@ -216,7 +216,7 @@ function loadVortex(objects, placements, priority, generation) {
 
 function refreshHydration(objects, placements, viewport) {
   const generation = cancelHydrationWork();
-  stage.querySelectorAll('.media-object img[fetchpriority="high"]').forEach((image) => { image.fetchPriority = "auto"; });
+  stage.querySelectorAll('.media-object img[fetchpriority]').forEach((image) => image.removeAttribute("fetchpriority"));
   const priority = viewportPriorityIndexes(placements, viewport);
   if (state.mode === "vortex") {
     priority.forEach((index) => { objects[index].querySelector("img").fetchPriority = "high"; });
@@ -234,7 +234,12 @@ function refreshHydration(objects, placements, viewport) {
     return;
   }
   placements.forEach((placement, index) => {
-    if (placementIntersectsViewportMargin(placement, viewport)) hydrateObject(objects[index]);
+    if (!placementIntersectsViewportMargin(placement, viewport)) return;
+    const object = objects[index];
+    if (!placementIntersectsViewportMargin(placement, viewport, 0)) {
+      object.querySelector("img").fetchPriority = "low";
+    }
+    hydrateObject(object);
   });
   coverObserver = new IntersectionObserver((entries) => {
     if (generation !== hydrationGeneration) return;
@@ -268,12 +273,13 @@ function applyLayout() {
   const objects = [...stage.querySelectorAll(".media-object")];
   const visible = objects.filter((object) => !object.classList.contains("is-dimmed"));
   const previousMode = stage.dataset.mode || state.mode;
-  const previous = visible.map((object) => ({
+  const previous = visible.map((object) => previousMode === "vortex" ? {
+    layer: Number.parseFloat(object.style.getPropertyValue("--layer")),
+  } : {
     top: Number.parseFloat(object.style.getPropertyValue("--top")),
     width: Number.parseFloat(object.style.getPropertyValue("--cover-width")),
     ratio: Number.parseFloat(object.style.getPropertyValue("--ratio")),
-    layer: Number.parseFloat(object.style.getPropertyValue("--layer")),
-  }));
+  });
   const layout = placementFor(visible.map((object) => state.items[Number(object.dataset.index)]));
   const viewport = stageViewport();
   const previousVortexFront = new Set(previousMode === "vortex" ? topVortexLayerIndexes(previous) : []);

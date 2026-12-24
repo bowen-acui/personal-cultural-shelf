@@ -28,6 +28,8 @@ test("漩涡保留首批高优先级封面，并分批加载其余封面", async
   await waitForShelf(page);
   const stage = page.locator("#shelf-stage");
   const images = stage.locator(".media-object img");
+  await expect(stage.locator('img[fetchpriority="high"]')).toHaveCount(12);
+  expect(await stage.locator('img[fetchpriority="low"]').count()).toBeGreaterThan(0);
   const pending = "img[data-src]";
   const { first, next } = await page.locator('[data-action="layout"]').evaluate(async (button, selector) => {
     button.click();
@@ -53,6 +55,7 @@ test("漩涡保留首批高优先级封面，并分批加载其余封面", async
     return { first, next };
   }, pending);
   await expect(stage).toHaveAttribute("data-mode", "vortex");
+  await expect(stage.locator('img[fetchpriority="low"]')).toHaveCount(0);
   expect(first.priority).toBeGreaterThan(0);
   expect(next).toBeGreaterThan(0);
   expect(next).toBeLessThan(first.pending);
@@ -201,6 +204,29 @@ for (const route of ["/", "/film.html", "/music.html"]) {
     await expect(page.locator('[data-action="share"]')).toBeEnabled();
   });
 }
+
+// 将耗时的窄屏目录检查和末尾的三组目录比例检查分布到不同的 CI 分片。
+test("320px 目录头部和底栏都在视口内，长分类不产生横向滚动", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/browse.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#catalog-status")).toContainText("找到");
+  await expect(page.locator("#catalog-type")).toBeEnabled();
+  await expect(page.locator("#catalog-category")).toBeEnabled();
+  await page.locator("#catalog-type").selectOption("music");
+  const longCategory = page.locator("#catalog-category option").filter({ hasText: "Cantopop" }).first();
+  await expect(longCategory).toHaveCount(1);
+  await page.locator("#catalog-category").selectOption(await longCategory.getAttribute("value"));
+  await expect(page.locator("#catalog-category")).toBeVisible();
+  const bounds = await page.evaluate(() => {
+    const rects = [".brand", ".media-nav", ".site-footer"].map((selector) => document.querySelector(selector).getBoundingClientRect());
+    return { rects, viewport: innerWidth, scrollWidth: document.documentElement.scrollWidth };
+  });
+  expect(bounds.scrollWidth).toBeLessThanOrEqual(320);
+  for (const rect of bounds.rects) {
+    expect(rect.left).toBeGreaterThanOrEqual(0);
+    expect(rect.right).toBeLessThanOrEqual(bounds.viewport);
+  }
+});
 
 test("读取失败只留下重试，成功后恢复操作", async ({ page }) => {
   let fail = true;
@@ -572,28 +598,6 @@ test("海报字体等待超时后保留选择并可再次生成", async ({ page 
   await page.evaluate(() => window.releasePosterFont());
   await page.locator("#make-poster").click();
   await expect(page.locator("#poster-dialog")).toBeVisible();
-});
-
-test("320px 目录头部和底栏都在视口内，长分类不产生横向滚动", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto("/browse.html", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#catalog-status")).toContainText("找到");
-  await expect(page.locator("#catalog-type")).toBeEnabled();
-  await expect(page.locator("#catalog-category")).toBeEnabled();
-  await page.locator("#catalog-type").selectOption("music");
-  const longCategory = page.locator("#catalog-category option").filter({ hasText: "Cantopop" }).first();
-  await expect(longCategory).toHaveCount(1);
-  await page.locator("#catalog-category").selectOption(await longCategory.getAttribute("value"));
-  await expect(page.locator("#catalog-category")).toBeVisible();
-  const bounds = await page.evaluate(() => {
-    const rects = [".brand", ".media-nav", ".site-footer"].map((selector) => document.querySelector(selector).getBoundingClientRect());
-    return { rects, viewport: innerWidth, scrollWidth: document.documentElement.scrollWidth };
-  });
-  expect(bounds.scrollWidth).toBeLessThanOrEqual(320);
-  for (const rect of bounds.rects) {
-    expect(rect.left).toBeGreaterThanOrEqual(0);
-    expect(rect.right).toBeLessThanOrEqual(bounds.viewport);
-  }
 });
 
 test("三类详情卡和关闭按钮在短视口、横屏及 200% 等效视口内", async ({ page }) => {

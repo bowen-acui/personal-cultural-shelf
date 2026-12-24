@@ -14,6 +14,12 @@ npm start
 
 然后访问 `http://127.0.0.1:4173/`。`npm start` 只用于本地预览。
 
+## 本地性能验证
+
+`npm run benchmark -- 5` 用本机 Chrome 运行五轮独立浏览器上下文。结果按行输出 JSON，时间单位为毫秒。对比相同数据和设备上的中位数，同时核对卡片位置与尺寸摘要、请求数和传输字节。目录的 ready 表示全部卡片已插入，search 表示输入到首批结果更新。电影页使用触屏模拟，loaded 与 animation 分别记录漩涡封面和动画结束时间。
+
+`npm run data:check` 和 `npm run build:data` 仍然读取全部来源，在空目录构建候选。系统临时目录中的 `shelf-*.proofs` 只保存当前项目上一次成功构建的摘要，不保存笔记或图片。首次运行、清理临时目录或编码程序变化后需要重新生成。复用前核对完整源内容和三档成品，字体另核对字符集合、源字体、构建脚本及 FontTools 版本，并验证字形。比较耗时请分开记录首次生成和重复运行，查看日志中的 Reused covers 与 Reused verified font。
+
 ## GitHub Pages 部署
 
 网站地址是 `https://bowen-acui.github.io/personal-cultural-shelf/`。代码合并到 `main` 后，GitHub Actions 先运行测试，成功后发布页面、脚本、样式、生成数据和公开资源。仓库的 Pages 发布来源须设为 **GitHub Actions**。

@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { readProofs, reuseFiles } from "../scripts/reuse.mjs";
+
+test("复用必须匹配完整输入、处理版本和每一档产物，失败时整组重建", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "shelf-reuse-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const sources = ["160", "320", "720"].map((size) => path.join(root, size));
+  const targets = sources.map((file) => file + ".new");
+  const proofFile = path.join(root, "proofs");
+  const key = ["encoder-1", "source-1"];
+  let generated = 0;
+  const generate = async () => {
+    generated++;
+    for (const [index, file] of targets.entries()) await writeFile(file, String(index));
+  };
+  const run = async (input = key) => reuseFiles(input, sources, targets, await readProofs(proofFile), generate);
+  const cold = await run();
+  assert.equal(cold.reused, false);
+  await writeFile(proofFile, cold.proof);
+  for (const [index, file] of sources.entries()) await writeFile(file, String(index));
+  await rm(targets[1]);
+  assert.equal((await run()).reused, true);
+  assert.equal(await readFile(targets[1], "utf8"), "1");
+  assert.equal(generated, 1);
+  assert.equal((await run(["encoder-2", "source-1"])).reused, false);
+  assert.equal((await run(["encoder-1", "source-2"])).reused, false);
+  await writeFile(sources[1], "x");
+  assert.equal((await run()).reused, false);
+  assert.equal(await readFile(sources[1], "utf8"), "x");
+  await writeFile(sources[1], "1");
+  await rm(sources[0]);
+  assert.equal((await run()).reused, false);
+  await symlink(targets[0], sources[0]);
+  assert.equal((await run()).reused, false);
+  await rm(sources[0]);
+  await writeFile(sources[0], "0");
+  await writeFile(proofFile, "bad");
+  assert.equal((await run()).reused, false);
+  assert.equal(generated, 7);
+});

@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "data:check": "node scripts/sync-library.mjs --check",
-    "build:data": "node scripts/sync-library.mjs --promote",
+    "data:check": "node --optimize-for-size scripts/sync-library.mjs --check",
+    "build:data": "node --optimize-for-size scripts/sync-library.mjs --promote",
     "start": "node server.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
     "test": "node --test test/*.mjs",
     "test:browser": "playwright test",
     "test:all": "npm test && npm run test:browser"

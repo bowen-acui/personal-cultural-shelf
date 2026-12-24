@@ -1,14 +1,18 @@
 import { execFileSync } from "node:child_process";
-import { access, copyFile, mkdtemp, mkdir, rm } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { access, copyFile, mkdtemp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { createManifest, promoteLibrary } from "./promote-library.mjs";
-import { buildSubset, verifyFont } from "./subset-font.mjs";
+import { buildLibrary } from "./build-library.mjs";
+import { digest, readProofs, reuseFiles } from "./reuse.mjs";
+import { buildSubset, charsetFromMedia, verifyFont } from "./subset-font.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const buildScript = path.join(projectRoot, "scripts/build-library.mjs");
+const proofFile = path.join(os.tmpdir(), `shelf-${digest(projectRoot)}.proofs`);
 const sourceFont = path.join(projectRoot, "assets/fonts/lxgw-wenkai-regular.ttf");
 const committedFont = path.join(projectRoot, "public/fonts/lxgw-wenkai-subset.woff2");
 
@@ -22,20 +26,24 @@ async function exists(target) {
   }
 }
 
-function runCandidateBuild(candidateRoot) {
-  execFileSync(process.execPath, [buildScript], {
-    cwd: projectRoot,
-    env: { ...process.env, BUILD_OUTPUT_ROOT: candidateRoot },
-    stdio: "inherit",
-  });
-}
-
-async function prepareFont(candidateRoot) {
+async function prepareFont(candidateRoot, proofs, next) {
   const candidateMedia = path.join(candidateRoot, "data/media.json");
   const candidateFont = path.join(candidateRoot, "public/fonts/lxgw-wenkai-subset.woff2");
   await mkdir(path.dirname(candidateFont), { recursive: true });
   if (await exists(sourceFont)) {
-    await buildSubset({ sourcePath: sourceFont, mediaPath: candidateMedia, outputPath: candidateFont, verify: true });
+    const charset = charsetFromMedia(JSON.parse(await readFile(candidateMedia, "utf8")));
+    const hash = createHash("sha256");
+    for await (const chunk of createReadStream(sourceFont)) hash.update(chunk);
+    const key = [
+      hash.digest("hex"), [...charset].sort().join(""),
+      digest(await readFile(new URL("./subset-font.mjs", import.meta.url))),
+      execFileSync("ttx", ["--version"], { encoding: "utf8" }).trim(),
+    ];
+    const result = await reuseFiles(key, [committedFont], [candidateFont], proofs, () =>
+      buildSubset({ sourcePath: sourceFont, mediaPath: candidateMedia, outputPath: candidateFont }));
+    await verifyFont({ fontPath: candidateFont, mediaPath: candidateMedia });
+    next.add(result.proof);
+    if (result.reused) process.stdout.write("Reused verified font.\n");
     return;
   }
   const result = await verifyFont({ fontPath: committedFont, mediaPath: candidateMedia });
@@ -47,10 +55,19 @@ async function syncLibrary(mode) {
   const candidateRoot = await mkdtemp(path.join(os.tmpdir(), "shelf-candidate-"));
   const controlRoot = await mkdtemp(path.join(os.tmpdir(), "shelf-promotion-"));
   try {
-    runCandidateBuild(candidateRoot);
-    await prepareFont(candidateRoot);
+    const proofs = await readProofs(proofFile);
+    const next = await buildLibrary(candidateRoot, proofs);
+    await prepareFont(candidateRoot, proofs, next);
     const manifest = await createManifest(candidateRoot);
     process.stdout.write(`Candidate manifest PASS: ${manifest.data.size} bytes, ${manifest.covers.length} cover files.\n`);
+    // 只缓存成功候选的摘要。旧库内容不一致时下一次会自动重建。
+    const temporary = path.join(controlRoot, "proofs");
+    try {
+      await writeFile(temporary, [...next].join("\n"), { mode: 0o600 });
+      await rename(temporary, proofFile);
+    } catch (error) {
+      process.stderr.write(`Skipped temporary build proofs: ${error.message}\n`);
+    }
     if (mode === "check") {
       process.stdout.write("Data check PASS: formal library unchanged.\n");
       return;

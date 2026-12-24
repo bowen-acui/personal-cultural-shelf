@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import { access, mkdir, readFile, readdir, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import sharp from "sharp";
+import { digest, reuseFiles } from "./reuse.mjs";
 
 import {
   coverDestinationName,
@@ -22,11 +23,6 @@ import {
 // 本文件是唯一 import sharp 的地方——不要从这里转出纯函数，否则耦合会悄悄长回来。
 
 const defaultProjectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const explicitOutputRoot = process.env.BUILD_OUTPUT_ROOT?.trim();
-const outputRoot = explicitOutputRoot ? path.resolve(explicitOutputRoot) : defaultProjectRoot;
-const coversDirectory = path.join(outputRoot, "public/covers");
-const mediaFile = path.join(outputRoot, "data/media.json");
-
 const sources = [
   { type: "book", directory: "书影音库/閱讀書單 Book Tracker/書櫃" },
   { type: "film", directory: "书影音库/影" },
@@ -36,8 +32,8 @@ const sources = [
 function coverDestination(sourcePath, contents) {
   return coverDestinationName(sourcePath, createHash("sha1").update(contents).digest("hex").slice(0, 12));
 }
-async function copyCover(sourceCover) {
-  const resolvedRoot = await realpath(resolveVaultRoot());
+async function copyCover(sourceCover, build) {
+  const { resolvedRoot, coversDirectory } = build;
   const resolvedCover = await realpath(sourceCover);
   const relativeCover = path.relative(resolvedRoot, resolvedCover);
   if (relativeCover.startsWith("..") || path.isAbsolute(relativeCover)) return null;
@@ -51,9 +47,13 @@ async function copyCover(sourceCover) {
   const thumbnailPath = path.join(coversDirectory, `${outputName}-160.webp`);
   const smallPath = path.join(coversDirectory, `${outputName}-320.webp`);
   const largePath = path.join(coversDirectory, `${outputName}-720.webp`);
-  // outputName 是内容哈希，同名即同内容：两档产物都在就没有重编码的必要。
-  const encoded = await Promise.all([smallPath, largePath].map((file) => access(file).then(() => true, () => false)));
-  if (!encoded.every(Boolean)) {
+  const sourceHash = digest(contents);
+  const previous = build.seen.get(outputName);
+  if (previous && previous.hash !== sourceHash) throw new Error("cover hash collision");
+  if (previous) return previous.cover;
+  const targets = [thumbnailPath, smallPath, largePath];
+  const originals = targets.map((file) => path.join(defaultProjectRoot, "public/covers", path.basename(file)));
+  const result = await reuseFiles([build.recipe, sourceHash], originals, targets, build.proofs, async () => {
     await sharp(contents)
       .resize({ width: 320, withoutEnlargement: true })
       .webp({ quality: 82, effort: 4 })
@@ -62,21 +62,23 @@ async function copyCover(sourceCover) {
       .resize({ width: 720, withoutEnlargement: true })
       .webp({ quality: 84, effort: 4 })
       .toFile(largePath);
-  }
-  if (!await access(thumbnailPath).then(() => true, () => false)) {
     await sharp(smallPath)
       .resize({ width: 160, withoutEnlargement: true })
       .webp({ quality: 78 })
       .toFile(thumbnailPath);
-  }
-  return {
+  });
+  build.next.add(result.proof);
+  if (result.reused) build.reused += 1;
+  const cover = {
     small: `public/covers/${outputName}-320.webp`,
     large: `public/covers/${outputName}-720.webp`,
     aspectRatio: Number((dimensions.width / dimensions.height).toFixed(6)),
   };
+  build.seen.set(outputName, { hash: sourceHash, cover });
+  return cover;
 }
 
-async function buildSource(source) {
+async function buildSource(source, build) {
   const vaultRoot = resolveVaultRoot();
   const directory = path.join(vaultRoot, source.directory);
   const records = [];
@@ -94,7 +96,7 @@ async function buildSource(source) {
       continue;
     }
     try {
-      const covers = await copyCover(path.resolve(vaultRoot, metadata.封面));
+      const covers = await copyCover(path.resolve(vaultRoot, metadata.封面), build);
       if (!covers) {
         report.push({ type: source.type, file: filename, status: "error", reason: "missing-cover-file" });
         continue;
@@ -114,7 +116,15 @@ async function buildSource(source) {
   return { records, report };
 }
 
-async function buildLibrary() {
+export async function buildLibrary(explicitOutputRoot, proofs = new Set()) {
+  const outputRoot = explicitOutputRoot || defaultProjectRoot;
+  const coversDirectory = path.join(outputRoot, "public/covers");
+  const mediaFile = path.join(outputRoot, "data/media.json");
+  const build = {
+    resolvedRoot: await realpath(resolveVaultRoot()), coversDirectory, proofs,
+    recipe: digest(JSON.stringify([sharp.versions, process.arch, process.platform, digest(await readFile(new URL(import.meta.url)))])),
+    seen: new Map(), reused: 0, next: new Set(),
+  };
   if (explicitOutputRoot && (await readdir(outputRoot)).length > 0) {
     throw new Error(`BUILD_OUTPUT_ROOT must be empty: ${outputRoot}`);
   }
@@ -123,7 +133,7 @@ async function buildLibrary() {
   const collections = [];
   const reports = [];
   for (const source of sources) {
-    const built = await buildSource(source);
+    const built = await buildSource(source, build);
     collections.push(...built.records);
     reports.push(...built.report);
   }
@@ -152,6 +162,8 @@ async function buildLibrary() {
   for (const orphan of orphanCoverNames(existingCovers, referenced)) await rm(path.join(coversDirectory, orphan));
   const counts = collections.reduce((result, item) => { result[item.type] = (result[item.type] ?? 0) + 1; return result; }, {});
   process.stdout.write(`Generated ${collections.length} media records (${Object.entries(counts).map(([type, count]) => `${type}=${count}`).join(", ")}).\n`);
+  process.stdout.write(`Reused covers: ${build.reused}/${build.seen.size}.\n`);
+  return build.next;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await buildLibrary();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await buildLibrary(process.env.BUILD_OUTPUT_ROOT?.trim());
